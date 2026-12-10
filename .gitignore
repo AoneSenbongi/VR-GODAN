@@ -1,0 +1,8 @@
+dist/
+artifacts/
+.yomiyasu/
+.vs/
+*.pdb
+*.user
+settings.json
+session-*.log
