@@ -1,0 +1,135 @@
+{
+  "app_key": "local.stickkeyboard.prototype",
+  "controller_type": "oculus_touch",
+  "action_manifest_version": 0,
+  "bindings": {
+    "/actions/typing": {
+      "sources": [
+        {
+          "path": "/user/hand/left/input/joystick",
+          "inputs": {
+            "position": {
+              "output": "/actions/typing/in/left_move"
+            }
+          },
+          "mode": "joystick"
+        },
+        {
+          "path": "/user/hand/left/input/trigger",
+          "inputs": {
+            "pull": {
+              "output": "/actions/typing/in/left_select"
+            }
+          },
+          "mode": "trigger"
+        },
+        {
+          "path": "/user/hand/right/input/joystick",
+          "inputs": {
+            "position": {
+              "output": "/actions/typing/in/right_move"
+            }
+          },
+          "mode": "joystick"
+        },
+        {
+          "path": "/user/hand/right/input/trigger",
+          "inputs": {
+            "pull": {
+              "output": "/actions/typing/in/right_select"
+            }
+          },
+          "mode": "trigger"
+        },
+        {
+          "inputs": {
+            "click": {
+              "output": "/actions/typing/in/left_numpad"
+            }
+          },
+          "mode": "trigger",
+          "path": "/user/hand/left/input/grip"
+        },
+        {
+          "inputs": {
+            "click": {
+              "output": "/actions/typing/in/right_flick"
+            }
+          },
+          "mode": "trigger",
+          "path": "/user/hand/right/input/grip"
+        },
+        {
+          "path": "/user/hand/left/input/x",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/typing/in/delete"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/y",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/typing/in/space"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/a",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/typing/in/enter"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/b",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/typing/in/commands"
+            }
+          }
+        }
+      ],
+      "haptics": [
+        {
+          "path": "/user/hand/left/output/haptic",
+          "output": "/actions/typing/out/left_haptic"
+        },
+        {
+          "path": "/user/hand/right/output/haptic",
+          "output": "/actions/typing/out/right_haptic"
+        }
+      ]
+    },
+    "/actions/visibility": {
+      "sources": [
+        {
+          "path": "/user/hand/left/input/joystick",
+          "mode": "joystick",
+          "inputs": {
+            "click": {
+              "output": "/actions/visibility/in/left_click"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/joystick",
+          "mode": "joystick",
+          "inputs": {
+            "click": {
+              "output": "/actions/visibility/in/right_click"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "description": "GODAN vowels/consonants; left grip numpad, right grip flick",
+  "name": "Stick Keyboard default"
+}
