@@ -8,7 +8,7 @@ if (-not $buildId) { throw 'Build identifier missing.' }
 $stage = Join-Path $root ('artifacts/package-' + $buildId + '-' + [guid]::NewGuid().ToString('N'))
 $stageBin = Join-Path $stage 'dist'
 New-Item -ItemType Directory -Path $stageBin -Force | Out-Null
-foreach ($name in @('StickKeyboard.exe','StickKeyboard-Desktop.exe','openvr_api.dll','overlay_texture.dll','LICENSE.OpenVR.txt','app.vrmanifest')) {
+foreach ($name in @('VRGODAN.exe','VRGODAN-Desktop.exe','openvr_api.dll','overlay_texture.dll','LICENSE.OpenVR.txt','app.vrmanifest')) {
     Copy-Item -LiteralPath (Join-Path $root ('dist/' + $name)) -Destination $stageBin
 }
 Copy-Item -LiteralPath (Join-Path $root 'dist/input') -Destination $stageBin -Recurse

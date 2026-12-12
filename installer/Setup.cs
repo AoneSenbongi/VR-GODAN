@@ -15,7 +15,7 @@ internal static class Setup
         try
         {
             if (!verify && MessageBox.Show(
-                "現在のユーザーに VR GODAN 1.0.0 をインストールしますか？",
+                "現在のユーザーに VR GODAN 1.0.1 をインストールしますか？",
                 "VR GODAN Setup", MessageBoxButtons.OKCancel) != DialogResult.OK)
                 return 0;
             string root = Path.Combine(Environment.GetFolderPath(
@@ -26,17 +26,17 @@ internal static class Setup
             using (Stream payload = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
             using (var archive = new ZipArchive(payload, ZipArchiveMode.Read))
                 archive.ExtractToDirectory(staging);
-            string executable = Path.Combine(staging, "dist", "StickKeyboard.exe");
+            string executable = Path.Combine(staging, "dist", "VRGODAN.exe");
             FileVersionInfo.GetVersionInfo(executable);
             if (!File.Exists(Path.Combine(staging, "dist", "input", "actions.json")))
                 throw new IOException("入力設定が見つかりません。");
             if (verify) return 0;
-            string installed = Path.Combine(root, "1.0.0");
+            string installed = Path.Combine(root, "1.0.1");
             if (Directory.Exists(installed))
-                throw new IOException("1.0.0 はインストール済みです。");
+                throw new IOException("1.0.1 はインストール済みです。");
             Directory.Move(staging, installed);
             staging = null;
-            MessageBox.Show("インストールしました。SteamVR起動後に dist の StickKeyboard.exe を一度開くと、自動起動が登録されます。", "VR GODAN Setup");
+            MessageBox.Show("インストールしました。SteamVR起動後に dist の VRGODAN.exe を一度開くと、自動起動が登録されます。", "VR GODAN Setup");
             Process.Start("explorer.exe", "\"" + Path.Combine(installed, "dist") + "\"");
             return 0;
         }

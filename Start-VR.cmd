@@ -1,2 +1,2 @@
 @echo off
-start "" "%~dp0dist\StickKeyboard.exe"
+start "" "%~dp0dist\VRGODAN.exe"

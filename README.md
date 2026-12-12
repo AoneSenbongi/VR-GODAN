@@ -6,10 +6,10 @@ Windows 10／11の64bit版、SteamVR、VRコントローラーで使う試作で
 ## 最初の起動
 
 1. GitHub Releasesから `Setup.exe` を入手して実行します。インストール後に本体フォルダーが開きます。
-2. SteamVRを起動し、本体フォルダーの `StickKeyboard.exe` を開きます。接続に成功するとSteamVRの自動起動に登録します。
+2. SteamVRを起動し、本体フォルダーの `VRGODAN.exe` を開きます。接続に成功するとSteamVRの自動起動に登録します。
 3. 次回からはSteamVR起動時に非表示で待機します。SteamVR側の起動準備が遅い場合も、最長30秒間は2秒ごとに接続を再試行します。L3＋R3で表示できます。
 
-フォルダーを移した場合は、新しい場所で `dist\StickKeyboard.exe` を一度開いてください。
+フォルダーを移した場合は、新しい場所で `dist\VRGODAN.exe` を一度開いてください。
 `dist` 内のexe・DLL・inputフォルダーは一緒に保持してください。
 
 ## まず操作を確認する
@@ -32,7 +32,7 @@ Windows 10／11の64bit版、SteamVR、VRコントローラーで使う試作で
 
 Shiftは同じ操作ボタンを2回続けて短押しするとCapsLockになり、1回の短押しで解除します。
 Nの下はEscです。かな大小ボタンはありません。濁音・半濁音はGODANのフリックで入力します。
-左側の「記号」で記号欄を開き、「英字」で戻ります。記号欄のどのページでも、右グリップを握っている間は右側にTab・Alt・Capsなどの操作キーが表示されます。離すと元の記号ページに戻ります。
+左側の「記号」で記号欄を開き、「英字」で戻ります。記号欄のどのページでも、右グリップを握っている間は右側にTab・Alt・Winなどの操作キーが表示されます。離すと元の記号ページに戻ります。
 Backspaceは長押しで連続削除できます。
 
 ## VRChatへのかな送信
@@ -47,7 +47,7 @@ L3＋R3で表示できます。右AでVRChatの入力欄に渡すと、VR GODAN�
 
 「チャットボックス検出で自動表示」を有効にすると、SteamVRの「VRビュー」からチャット欄を検出してVR GODANを表示し、VRChatを前面にします。入力はWindows経由です。本文を確認し、VRChat側で送信してください。VR GODANを隠すと、VRChatがまだ前面にいる場合に元のアプリへ戻ります。検出には入力欄と緑のボタンを切り抜いた `%LOCALAPPDATA%\MeltypeVR\StickKeyboardPrototype\chatbox-template.png` が必要です。チャットを閉じた画面を最初に確認してから監視が有効になります。
 
-テンプレートを作るには、チャット入力欄を開いた状態で `StickKeyboard.exe --capture-chatbox-template` を実行し、取得画像から入力欄と緑のボタンを切り抜いて指定のパスに保存します。
+テンプレートを作るには、チャット入力欄を開いた状態で `VRGODAN.exe --capture-chatbox-template` を実行し、取得画像から入力欄と緑のボタンを切り抜いて指定のパスに保存します。
 
 「VRビュー」ウィンドウは、SteamVRステータスウィンドウのメニュー(左上のバージョン表示)→「VRビューを表示」で開きます。一度開くと設定に保存され、次回からは自動で開きます。
 
@@ -60,7 +60,7 @@ HMDの追跡が確立する前でもL3＋R3で表示できます。表示直後�
 PCウィンドウの「設定」からテーマ、句読点、送信先を選べます。
 設定・起動登録・ログは `%LOCALAPPDATA%\MeltypeVR\StickKeyboardPrototype` に保存します。
 
-`dist\StickKeyboard-Desktop.exe` はPCキーで操作するローカル試作です。
+`dist\VRGODAN-Desktop.exe` はPCキーで操作するローカル試作です。
 WASD／Qが左手、矢印／Pが右手です。Eは左グリップ、Oは右グリップ、R／IはL3／R3、
 Z／X／C／Vは削除／空白／Enter／Ctrlです。PC試作は外部アプリへ送信しません。
 

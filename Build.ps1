@@ -28,9 +28,9 @@ if ($needsNative) {
     & $nativeCompiler -std=c++11 -O2 -shared -static-libgcc -static-libstdc++ $cppSource -o $nativeDll -ld3d11 -ldxgi -luuid
     if ($LASTEXITCODE -ne 0) { throw 'D3D11 overlay bridge compilation failed.' }
 }
-# A running instance locks dist\StickKeyboard.exe against writing; renaming the file
+# A running instance locks dist\VRGODAN.exe against writing; renaming the file
 # aside is allowed even while running, so csc can write a fresh one.
-foreach ($target in @('StickKeyboard.exe','StickKeyboard-Desktop.exe')) {
+foreach ($target in @('VRGODAN.exe','VRGODAN-Desktop.exe')) {
     $path = Join-Path $out $target
     if (Test-Path -LiteralPath $path) {
         $stale = Join-Path $out ($target + '.old')
@@ -40,15 +40,15 @@ foreach ($target in @('StickKeyboard.exe','StickKeyboard-Desktop.exe')) {
 }
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs' | ForEach-Object FullName)
 $sources += Join-Path $root 'vendor\openvr_api.cs'
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly /codepage:65001 /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/out:' + (Join-Path $out 'StickKeyboard.exe')) $sources
+& $compiler /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly /codepage:65001 /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/out:' + (Join-Path $out 'VRGODAN.exe')) $sources
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly /codepage:65001 /define:DESKTOP_BUILD /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/out:' + (Join-Path $out 'StickKeyboard-Desktop.exe')) $sources
+& $compiler /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly /codepage:65001 /define:DESKTOP_BUILD /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/out:' + (Join-Path $out 'VRGODAN-Desktop.exe')) $sources
 if ($LASTEXITCODE -ne 0) { throw 'Desktop compilation failed.' }
 $buildInfo = Get-Content -LiteralPath (Join-Path $root 'src\BuildInfo.cs') -Raw
 $buildId = [regex]::Match($buildInfo, 'Id = "([A-Za-z0-9-]+)"').Groups[1].Value
 if (-not $buildId) { throw 'Build identifier was not found.' }
-Copy-Item -LiteralPath (Join-Path $out 'StickKeyboard-Desktop.exe') -Destination (Join-Path $out ('StickKeyboard-Desktop-' + $buildId + '.exe')) -Force
-Copy-Item -LiteralPath (Join-Path $out 'StickKeyboard.exe') -Destination (Join-Path $out ('StickKeyboard-' + $buildId + '.exe')) -Force
+Copy-Item -LiteralPath (Join-Path $out 'VRGODAN-Desktop.exe') -Destination (Join-Path $out ('VRGODAN-Desktop-' + $buildId + '.exe')) -Force
+Copy-Item -LiteralPath (Join-Path $out 'VRGODAN.exe') -Destination (Join-Path $out ('VRGODAN-' + $buildId + '.exe')) -Force
 # A running instance keeps openvr_api.dll loaded and locked; it never changes, so a
 # failed copy here is harmless.
 try { Copy-Item -LiteralPath (Join-Path $root 'vendor\openvr_api.dll') -Destination $out -Force } catch { Write-Output 'openvr_api.dll copy skipped (locked by running instance).' }
@@ -57,14 +57,14 @@ try { Copy-Item -LiteralPath (Join-Path $root 'input') -Destination $out -Recurs
 $manifest = @{ applications = @(@{
     app_key = 'local.stickkeyboard.prototype'
     launch_type = 'binary'
-    binary_path_windows = 'StickKeyboard.exe'
+    binary_path_windows = 'VRGODAN.exe'
     action_manifest_path = 'input/actions.json'
     arguments = '--start-hidden'
     is_dashboard_overlay = $true
     strings = @{ en_us = @{ name = 'VR GODAN' } }
 }) }
 $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'app.vrmanifest') -Encoding utf8
-Write-Output (Join-Path $out 'StickKeyboard.exe')
-Write-Output (Join-Path $out 'StickKeyboard-Desktop.exe')
-Write-Output (Join-Path $out ('StickKeyboard-Desktop-' + $buildId + '.exe'))
+Write-Output (Join-Path $out 'VRGODAN.exe')
+Write-Output (Join-Path $out 'VRGODAN-Desktop.exe')
+Write-Output (Join-Path $out ('VRGODAN-Desktop-' + $buildId + '.exe'))
 

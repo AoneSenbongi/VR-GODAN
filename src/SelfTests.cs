@@ -189,11 +189,11 @@ namespace StickKeyboard
             A(!Path.IsPathRooted(Convert.ToString(portableApp["binary_path_windows"])),"Distributed manifest is independent of build-PC absolute paths");
             string portableRoot=Path.Combine(root,"artifacts","portable path 日本語 "+Guid.NewGuid().ToString("N"));
             string portableSource=Path.Combine(portableRoot,"first"),portableMoved=Path.Combine(portableRoot,"moved"),manifestCache=Path.Combine(portableRoot,"user data","app.vrmanifest");
-            foreach(string directory in new[]{portableSource,portableMoved}){Directory.CreateDirectory(Path.Combine(directory,"input"));File.WriteAllText(Path.Combine(directory,"StickKeyboard.exe"),"");File.WriteAllText(Path.Combine(directory,"input","actions.json"),"{}");}
+            foreach(string directory in new[]{portableSource,portableMoved}){Directory.CreateDirectory(Path.Combine(directory,"input"));File.WriteAllText(Path.Combine(directory,"VRGODAN.exe"),"");File.WriteAllText(Path.Combine(directory,"input","actions.json"),"{}");}
             AppManifest.WriteFor(portableSource,manifestCache);AppManifest.WriteFor(portableMoved,manifestCache);
             var movedManifest=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(manifestCache));
             var movedApp=(Dictionary<string,object>)((System.Collections.IList)movedManifest["applications"])[0];
-            A(Convert.ToString(movedApp["binary_path_windows"])==Path.Combine(portableMoved,"StickKeyboard.exe"),"Runtime manifest follows moved executable with spaces and Japanese path");
+            A(Convert.ToString(movedApp["binary_path_windows"])==Path.Combine(portableMoved,"VRGODAN.exe"),"Runtime manifest follows moved executable with spaces and Japanese path");
             A(Convert.ToString(movedApp["action_manifest_path"])==Path.Combine(portableMoved,"input","actions.json")&&Convert.ToString(movedApp["arguments"])=="--start-hidden","Moved startup uses matching action assets and hidden arguments");
             A(!File.Exists(Path.Combine(portableMoved,"app.vrmanifest")),"Runtime manifest is written to user data rather than install folder");
             Keyboard cachedState=new Keyboard();AssertRender(cachedState,"normal",false);
@@ -1045,7 +1045,7 @@ namespace StickKeyboard
                 A(nameError==EVRApplicationError.None&&applicationName.ToString()==BuildInfo.AppName,"SteamVR registration uses Stick Keyboard name");
                 EVRApplicationError propertyError=EVRApplicationError.None;StringBuilder binaryPath=new StringBuilder(4096);
                 OpenVR.Applications.GetApplicationPropertyString(SteamVr.OverlayKey,EVRApplicationProperty.BinaryPath_String,binaryPath,4096,ref propertyError);
-                A(propertyError==EVRApplicationError.None&&String.Equals(binaryPath.ToString(),Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"StickKeyboard.exe"),StringComparison.OrdinalIgnoreCase),"SteamVR registered the current executable path from per-user manifest (actual="+binaryPath+"; error="+propertyError+")");
+                A(propertyError==EVRApplicationError.None&&String.Equals(binaryPath.ToString(),Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"VRGODAN.exe"),StringComparison.OrdinalIgnoreCase),"SteamVR registered the current executable path from per-user manifest (actual="+binaryPath+"; error="+propertyError+")");
                 Keyboard hidden=new Keyboard();vr.Poll(hidden,0);
                 A(!vr.Visible&&!vr.CaptureActive&&hidden.Text=="","Real hidden visibility polling keeps typing released");
                 SteamVr.UpdateActions(new VRActiveActionSet_t[0]);
