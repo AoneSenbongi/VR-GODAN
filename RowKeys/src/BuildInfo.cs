@@ -6,6 +6,3 @@ namespace StickKeyboard
         public const string Id = "rowkeys-110-pre1";
     }
 }
-
-
-

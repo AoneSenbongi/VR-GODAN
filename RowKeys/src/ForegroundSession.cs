@@ -346,5 +346,3 @@ namespace StickKeyboard
         }
     }
 }
-
-

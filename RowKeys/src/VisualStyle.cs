@@ -21,4 +21,3 @@ namespace StickKeyboard {
   internal static readonly Color Popup=Color.FromArgb(60,71,76);
  }
 }
-

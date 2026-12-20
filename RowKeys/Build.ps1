@@ -67,4 +67,3 @@ $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out '
 Write-Output (Join-Path $out 'VRRowKeys.exe')
 Write-Output (Join-Path $out 'VRRowKeys-Desktop.exe')
 Write-Output (Join-Path $out ('VRRowKeys-Desktop-' + $buildId + '.exe'))
-
