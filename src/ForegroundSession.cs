@@ -56,6 +56,10 @@ namespace StickKeyboard
             switch(value)
             {
                 case "「」":return "[]";
+#if COMBINED
+                case "『』":return "z[z]";
+                case "（）":return "()";
+#endif
                 case "…":return "z.";case "‥":return "z,";
                 case "「":return "[";case "」":return "]";
                 case "『":return "z[";case "』":return "z]";
@@ -238,7 +242,7 @@ namespace StickKeyboard
             bool pair=Keyboard.BracketPair(v)&&!e.Ctrl&&!e.Alt;
             if(pair||sequence!=null)
             {
-                if(pair&&sequence==null&&v=="「」")
+                if(pair&&sequence==null&&v[0]>127)
                 {
                     foreach(char c in v){list.Add(Key(0,c,4));list.Add(Key(0,c,6));}
                 }

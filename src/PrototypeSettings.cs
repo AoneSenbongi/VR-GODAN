@@ -11,6 +11,11 @@ namespace StickKeyboard {
   public bool AutoShowChatbox=false;
    public int Haptics=2,Flick=1,Speed=1;
    public int Vertical=1;
+#if COMBINED
+   public bool UseRow;
+   public int HoldMs=75;
+   internal static readonly int[] HoldOptions={30,45,60,75,90,100,125,150,200,250,300,400,500};
+#endif
    internal double RepeatSeconds {get{return Speed==0?.16:Speed==2?.075:.11;}}
    internal float Amplitude {get{return Haptics==0?0:Haptics==1?.16f:Haptics==3?.65f:.35f;}}
    internal PrototypeSettings Copy(){return (PrototypeSettings)MemberwiseClone();}
@@ -24,7 +29,7 @@ namespace StickKeyboard {
     File.Copy(old,current,false);
    }
   }
-  internal static string UserPath {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VR GODAN","settings.json");}}
+  internal static string UserPath {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),BuildInfo.AppName,"settings.json");}}
   public static PrototypeSettings Load(string path){
    try{if(File.Exists(path)){PrototypeSettings p=new JavaScriptSerializer().Deserialize<PrototypeSettings>(File.ReadAllText(path));if(p!=null&&Enum.IsDefined(typeof(KeyboardTheme),p.Theme)&&Array.IndexOf(Commas,p.Comma)>=0&&Array.IndexOf(Periods,p.Period)>=0){
     if(Array.IndexOf(SendTargets,p.SendTarget)<0)p.SendTarget="Windows"; // settings written before the VRChat mode
@@ -33,7 +38,10 @@ namespace StickKeyboard {
      if(p.Flick<0||p.Flick>2)p.Flick=1;
      if(p.Speed<0||p.Speed>2)p.Speed=1;
      if(p.Vertical<0||p.Vertical>2)p.Vertical=1;
-     return p;}}}
+ #if COMBINED
+    if(Array.IndexOf(HoldOptions,p.HoldMs)<0)p.HoldMs=75;
+#endif
+    return p;}}}
    catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
    return new PrototypeSettings();
   }

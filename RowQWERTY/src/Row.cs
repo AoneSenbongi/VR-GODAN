@@ -19,7 +19,7 @@ namespace StickKeyboard
         internal static string At(int layer,int column,int band){return Map[layer*3+band][column];}
     }
 
-    internal sealed class Cursor
+    internal sealed class RowCursor
     {
         public int Index,Band=1;
         public bool Moved;
@@ -30,8 +30,8 @@ namespace StickKeyboard
         private bool vertical;
         public bool Toggle;
         public bool Pending {get{return pending!=null;}}
-        public Cursor(int index){Index=index;}
-        internal Cursor RenderSnapshot(){return (Cursor)MemberwiseClone();}
+        public RowCursor(int index){Index=index;}
+        internal RowCursor RenderSnapshot(){return (RowCursor)MemberwiseClone();}
         internal int DiagnosticFlags{get{return Band|(blocked?4:0);}}
         public void Suspend(){pending=null;vertical=false;Toggle=false;blocked=true;horizontal=0;Band=1;Moved=false;}
         public string Update(HandInput hand,double now,int layer,PrototypeSettings options)

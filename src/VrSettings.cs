@@ -5,12 +5,19 @@ namespace StickKeyboard
 {
     internal sealed class VrSettings
     {
-        private static readonly string[] Names={"テーマ","自動非表示","振動","読点","句点","送信先","チャット検出","フリック感度","連続移動速度","左手の上下判定"};
+        private static readonly string[] Names={"テーマ","自動非表示","振動","読点","句点","送信先","チャット検出","フリック感度","連続移動速度","左手の上下判定"
+#if COMBINED
+            ,"記号切替の長押し","配列"
+#endif
+        };
         private static readonly string[][] Choices={
             new[]{"システム","ライト","ダーク"},new[]{"オフ","5秒","10秒","20秒","30秒","60秒","2分"},
             new[]{"オフ","弱","中","強"},PrototypeSettings.Commas,PrototypeSettings.Periods,
             new[]{"Windows","VRChat"},new[]{"オフ","オン"},new[]{"低","標準","高"},
             new[]{"遅い","標準","速い"},new[]{"狭い","標準","広い"}
+#if COMBINED
+            ,Array.ConvertAll(PrototypeSettings.HoldOptions,v=>v+" ms"),new[]{"GODAN","RowQWERTY"}
+#endif
         };
         private int index,choice;
         private bool ready,leaving,blocked;
@@ -33,6 +40,10 @@ namespace StickKeyboard
                 case 6:return p.AutoShowChatbox?1:0;
                 case 7:return p.Flick;
                 case 8:return p.Speed;
+#if COMBINED
+                case 10:return Array.IndexOf(PrototypeSettings.HoldOptions,p.HoldMs);
+                case 11:return p.UseRow?1:0;
+#endif
                 default:return p.Vertical;
             }
         }
@@ -50,6 +61,10 @@ namespace StickKeyboard
                 case 7:p.Flick=choice;break;
                 case 8:p.Speed=choice;break;
                 case 9:p.Vertical=choice;break;
+#if COMBINED
+                case 10:p.HoldMs=PrototypeSettings.HoldOptions[choice];break;
+                case 11:p.UseRow=choice==1;break;
+#endif
             }
             Changed=true;
         }
@@ -57,19 +72,23 @@ namespace StickKeyboard
         {
             return !h.Select&&!h.StickClick&&!h.Button1&&!h.Button2&&Math.Max(Math.Abs(h.X),Math.Abs(h.Y))<.30f;
         }
-        internal bool Handle(HandInput l,HandInput r,double now,PrototypeSettings p)
+        internal bool Handle(HandInput l,HandInput r,double now,PrototypeSettings p,bool pending)
         {
             bool rest=Rest(l)&&Rest(r),released=!l.Grip&&!r.Grip;
             if(leaving){if(rest&&released)leaving=false;return true;}
             if(!Open)
             {
                 if(!l.Grip||!r.Grip){since=-1;blocked=false;return false;}
-                if(!rest)blocked=true;
+                if(!rest||pending)blocked=true;
                 if(blocked)return false;
                 if(since<0)since=now;
                 if(now-since>=.5)
                 {
-                    Open=true;ready=false;since=-1;index=0;choice=Selection(index,p);
+                    Open=true;ready=false;since=-1;index=0;
+#if COMBINED
+                    index=11;
+#endif
+                    choice=Selection(index,p);
                 }
                 return true;
             }
@@ -152,7 +171,7 @@ namespace StickKeyboard
                          g.DrawString("›",font,accent,new RectangleF(x+w-48,y,28,h),right);
                      }
                      g.DrawString(Names[i],font,selected?ink:muted,new RectangleF(x+24,y,360,h),left);
-                     g.DrawString(label,font,selected?accent:VisualStyle.Dark?muted:ink,new RectangleF(x+w-208,y,148,h),right);
+                     g.DrawString(label,font,selected?accent:VisualStyle.Dark?muted:ink,new RectangleF(x+w-222,y,166,h),right);
                  }
              }
              return image;

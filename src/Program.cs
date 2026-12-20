@@ -64,7 +64,7 @@ namespace StickKeyboard
                 {
                     bool owns;
                     string sid=System.Security.Principal.WindowsIdentity.GetCurrent().User.Value;
-                    using(Mutex instance=new Mutex(true,"Local\\MeltypeVR.StickKeyboard."+sid,out owns))
+                    using(Mutex instance=new Mutex(true,(BuildInfo.AppName=="VR GODAN"?"Local\\MeltypeVR.StickKeyboard.":"Local\\VRStickKeyboards.")+sid,out owns))
                     {
                         if(!owns)
                         {
@@ -222,7 +222,9 @@ namespace StickKeyboard
             shown=!startHidden;
             if(!desktop&&startHidden)startupRetry=new StartupRetry(30,2);
             saveSettings=useSavedSettings;
+#if !COMBINED
             if(useSavedSettings)PrototypeSettings.ImportLegacy(PrototypeSettings.LegacyDirectory,AppManifest.UserDirectory);
+#endif
             settings=useSavedSettings?PrototypeSettings.Load(PrototypeSettings.UserPath):new PrototypeSettings();
             keyboard.Preferences=settings;
             VisualStyle.Theme=settings.Theme;VisualStyle.RefreshSystemTheme();
@@ -327,6 +329,20 @@ namespace StickKeyboard
             ;
             Controls.Add(preview);
             preferencesBar.Dock=DockStyle.Top;preferencesBar.Height=40;preferencesBar.Padding=new Padding(8,3,8,3);
+#if COMBINED
+            preferencesBar.Height=80;
+            layoutChoice.Items.AddRange(new[]{"GODAN","RowQWERTY"});
+            layoutChoice.SelectedIndex=settings.UseRow?1:0;
+            holdChoice.Items.AddRange(Array.ConvertAll(PrototypeSettings.HoldOptions,v=>v+" ms"));
+            holdChoice.SelectedIndex=Array.IndexOf(PrototypeSettings.HoldOptions,settings.HoldMs);
+            foreach(var choice in new[]{layoutChoice,holdChoice})
+            {
+                choice.DropDownStyle=ComboBoxStyle.DropDownList;
+                choice.SelectedIndexChanged+=PreferencesChanged;
+                preferencesBar.Controls.Add(new Label{Text=choice==layoutChoice?"配列":"記号切替の長押し",AutoSize=true});
+                preferencesBar.Controls.Add(choice);
+            }
+#endif
             themeChoice.Items.AddRange(new object[]{"システムに合わせる","ライト","ダーク"});
             commaChoice.Items.AddRange(PrototypeSettings.Commas);periodChoice.Items.AddRange(PrototypeSettings.Periods);sendTargetChoice.Items.AddRange(PrototypeSettings.SendTargets);
             idleChoice.Items.AddRange(new object[]{"オフ","5秒","10秒","20秒","30秒","60秒","2分"});
@@ -390,6 +406,9 @@ namespace StickKeyboard
             ;
             status = desktop ? "Desktop simulation - release Q / P, then press to type" : "Not connected to SteamVR";
         }
+#if COMBINED
+        private readonly ComboBox layoutChoice=new ComboBox(),holdChoice=new ComboBox();
+#endif
         private bool syncing;
         private void SyncMenu()
         {
@@ -397,6 +416,10 @@ namespace StickKeyboard
             syncing=true;
             try
             {
+#if COMBINED
+                layoutChoice.SelectedIndex=settings.UseRow?1:0;
+                holdChoice.SelectedIndex=Array.IndexOf(PrototypeSettings.HoldOptions,settings.HoldMs);
+#endif
                 themeChoice.SelectedIndex=(int)settings.Theme;
                 commaChoice.SelectedIndex=Array.IndexOf(PrototypeSettings.Commas,settings.Comma);
                 periodChoice.SelectedIndex=Array.IndexOf(PrototypeSettings.Periods,settings.Period);
@@ -413,6 +436,10 @@ namespace StickKeyboard
         private void PreferencesChanged(object sender,EventArgs e){
             if(syncing)return;
             if(themeChoice.SelectedIndex<0||commaChoice.SelectedIndex<0||periodChoice.SelectedIndex<0||sendTargetChoice.SelectedIndex<0||idleChoice.SelectedIndex<0)return;
+#if COMBINED
+            settings.UseRow=layoutChoice.SelectedIndex==1;
+            settings.HoldMs=PrototypeSettings.HoldOptions[holdChoice.SelectedIndex];
+#endif
             string previousSendTarget=settings.SendTarget;
             output.Stop("Foreground input");keyboard.Suspend();keys.Clear();
             settings.Theme=(KeyboardTheme)themeChoice.SelectedIndex;settings.Comma=PrototypeSettings.Commas[commaChoice.SelectedIndex];settings.Period=PrototypeSettings.Periods[periodChoice.SelectedIndex];settings.SendTarget=PrototypeSettings.SendTargets[sendTargetChoice.SelectedIndex];

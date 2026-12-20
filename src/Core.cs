@@ -194,6 +194,10 @@ namespace StickKeyboard
     }
     internal sealed class Keyboard
     {
+#if COMBINED
+        internal RowCursor RowLeft=new RowCursor(3),RowRight=new RowCursor(7);
+        internal int Layer;
+#endif
         public readonly Layout Layout;
         public readonly Cursor Left,Right;
         public const int MaxLength=240;
@@ -318,6 +322,9 @@ namespace StickKeyboard
         // Immutable-for-render copy: never feed input into this snapshot.
         private Keyboard(Keyboard source)
         {
+#if COMBINED
+            RowLeft=source.RowLeft.RenderSnapshot();RowRight=source.RowRight.RenderSnapshot();Layer=source.Layer;
+#endif
             Layout=source.Layout;Left=source.Left.RenderSnapshot();Right=source.Right.RenderSnapshot();
             text=source.text;Caret=source.Caret;AllSelected=source.AllSelected;
             heldShift=source.heldShift;latchedShift=source.latchedShift;
@@ -328,6 +335,11 @@ namespace StickKeyboard
         internal Keyboard RenderSnapshot(){return new Keyboard(this);}
         internal bool SameVisual(Keyboard other)
         {
+#if COMBINED
+            if(other==null||other.Preferences.UseRow!=Preferences.UseRow||Layer!=other.Layer||
+                RowLeft.Index!=other.RowLeft.Index||RowRight.Index!=other.RowRight.Index||
+                RowLeft.Band!=other.RowLeft.Band||RowRight.Band!=other.RowRight.Band)return false;
+#endif
             return other!=null&&Menu.View==other.Menu.View&&text==other.text&&Caret==other.Caret&&AllSelected==other.AllSelected&&OscMode==other.OscMode&&
                 ShiftActive==other.ShiftActive&&CtrlActive==other.CtrlActive&&AltActive==other.AltActive&&CapsLock==other.CapsLock&&
                 SymbolPage==other.SymbolPage&&Preferences.Comma==other.Preferences.Comma&&Preferences.Period==other.Preferences.Period&&
@@ -336,6 +348,9 @@ namespace StickKeyboard
         }
         public void Suspend()
         {
+#if COMBINED
+            RowLeft.Suspend();RowRight.Suspend();Layer=0;
+#endif
             Menu.Reset();
             ClearShiftTap();
             heldShift=heldCtrl=faceDeleteHeld=false;
@@ -419,9 +434,23 @@ namespace StickKeyboard
         {
             Apply(Layout.Keys[index].Value);
         }
-        internal static bool BracketPair(string value){return value=="()"||value=="「」";}
+        internal static bool BracketPair(string value)
+        {
+#if COMBINED
+            return Array.IndexOf(Row.Pairs,value)>=0;
+#else
+            return value=="()"||value=="「」";
+#endif
+        }
         public void Click(int index)
         {
+#if COMBINED
+            if(Preferences.UseRow)
+            {
+                if(index>=0&&index<3*Row.Columns)Apply(Row.At(Layer,index%Row.Columns,index/Row.Columns));
+                return;
+            }
+#endif
             if(index<0||index>=Layout.Keys.Count)return;
             Left.Cancel();
             Right.Cancel();
@@ -451,6 +480,13 @@ namespace StickKeyboard
             if(value=="Win"&&(OscMode||ExternalOutput==null))return;
             if(value!="Shift")ClearShiftTap();
             if(value.Length>1&&!value.StartsWith("symbol",StringComparison.Ordinal))ResetPunctuation();
+#if COMBINED
+            if(Preferences.UseRow&&(value=="Commands"||value=="Symbols"))
+            {
+                Layer=value=="Commands"?2:1;
+                return;
+            }
+#endif
             if(value=="Symbols")
             {
                 if(Layout.Keys[Right.Index].Board==Board.Symbols||Layout.Keys[Right.Index].Board==Board.Commands){Right.Switch(Layout,Board.Consonants);return;}
@@ -591,7 +627,11 @@ namespace StickKeyboard
                 return true;
             }
             bool wasOpen=Menu.Open;
-            if(Menu.Handle(left,right,now,Preferences))
+            bool pending=false;
+#if COMBINED
+            pending=RowLeft.Pending||RowRight.Pending;
+#endif
+            if(Menu.Handle(left,right,now,Preferences,pending))
             {
                 if(wasOpen!=Menu.Open)
                  {
@@ -605,6 +645,9 @@ namespace StickKeyboard
                          Right.Switch(Layout,Board.Symbols);
                          commandsGripActive=false;
                      }
+#if COMBINED
+                    RowLeft.Suspend();RowRight.Suspend();
+#endif
                     Left.Suspend();Right.Suspend();
                     ResetPunctuation();ClearShiftTap();
                     faceDeleteHeld=heldShift=heldCtrl=false;
@@ -644,6 +687,36 @@ namespace StickKeyboard
             if(!raw[0])faceDeleteHeld=false;
             if(operation=="Backspace"){faceDeleteHeld=true;nextFaceDelete=now+.450;}
             else if(faceDeleteHeld&&raw[0]&&now>=nextFaceDelete){operation="Backspace";nextFaceDelete=now+.080;}
+#if COMBINED
+            if(Preferences.UseRow)
+            {
+                if(operation!=null)
+                {
+                    RowLeft.Suspend();
+                    RowRight.Suspend();
+                    if(operation=="Backspace"||operation=="Space")LeftPulse=true;else RightPulse=true;
+                    Apply(operation);
+                    return true;
+                }
+                string rowL=RowLeft.Update(left,now,Layer,Preferences);
+                string rowR=RowRight.Update(right,now,Layer,Preferences);
+                if(RowLeft.Toggle||RowRight.Toggle)
+                {
+                    Layer=Layer==0?1:0;
+                    LeftPulse=RowLeft.Toggle;RightPulse=RowRight.Toggle;
+                    RowLeft.Suspend();RowRight.Suspend();
+                    ResetPunctuation();ClearShiftTap();
+                    return true;
+                }
+                if(RowLeft.Moved)Moves++;
+                if(RowRight.Moved)Moves++;
+                LeftPulse=rowL!=null;
+                RightPulse=rowR!=null;
+                Apply(rowL);
+                Apply(rowR);
+                return true;
+            }
+#endif
             if(left.Grip&&Layout.Keys[Left.Index].Board!=Board.Numpad)
             {
                 restoreLeft=Left.Index;restoreColumn=Left.Column;Left.Switch(Layout,Board.Numpad);

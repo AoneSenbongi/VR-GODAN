@@ -8,7 +8,11 @@ namespace StickKeyboard
 {
     internal sealed class SteamVr : IDisposable
     {
+#if COMBINED
+        public const string OverlayKey = "local.vrstickkeyboards.combined";
+#else
         public const string OverlayKey = "local.stickkeyboard.prototype";
+#endif
         private ulong overlay, typingSet, visibilitySet;
         private readonly VisibilityChord visibilityChord=new VisibilityChord();
         private readonly GrabChord rightGesture=new GrabChord();
@@ -117,7 +121,11 @@ namespace StickKeyboard
             }
             bool changed;
             string path=AppManifest.Ensure(out changed);
-            foreach(string directory in new[]{AppManifest.UserDirectory,PrototypeSettings.LegacyDirectory})
+            foreach(string directory in new[]{AppManifest.UserDirectory
+#if !COMBINED
+                ,PrototypeSettings.LegacyDirectory
+#endif
+            })
             {
             if(!Directory.Exists(directory))continue;
             foreach(string older in Directory.GetFiles(directory,"app*.vrmanifest"))

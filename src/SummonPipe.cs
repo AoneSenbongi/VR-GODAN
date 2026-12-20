@@ -16,7 +16,7 @@ namespace StickKeyboard
         {
             get
             {
-                return overridePipeName??("Meltype.Godan."+WindowsIdentity.GetCurrent().User.Value);
+                return overridePipeName??((BuildInfo.AppName=="VR GODAN"?"Meltype.Godan.":"VRStickKeyboards.")+WindowsIdentity.GetCurrent().User.Value);
             }
         }
         // Self-tests must never talk to a live installed instance (same pipe name would

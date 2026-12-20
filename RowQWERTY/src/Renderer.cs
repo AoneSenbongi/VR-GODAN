@@ -4,7 +4,11 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 namespace StickKeyboard
 {
+#if COMBINED
+    internal static class RowRenderer
+#else
     internal static class Renderer
+#endif
     {
         public const int LeftExtension=0,Width=992,Height=Top+FaceHeight+16,EditorHeight=80;
         private const int Top=40,Start=16,Pitch=(Width-2*Start)/Row.Columns,FaceHeight=120;
@@ -43,6 +47,11 @@ namespace StickKeyboard
         public static Bitmap Draw(Keyboard k,string status,bool shown,bool editor=false)
         {
             if(k.Menu.Open)return k.Menu.Draw(k.Preferences,editor);
+#if COMBINED
+            var lc=k.RowLeft;var rc=k.RowRight;
+#else
+            var lc=k.Left;var rc=k.Right;
+#endif
             int offset=editor?EditorHeight:0;
             var image=new Bitmap(Width,Height+offset);
             using(var g=Graphics.FromImage(image))
@@ -68,7 +77,7 @@ namespace StickKeyboard
                 for(int i=0;i<Row.Columns;i++)
                 {
                     int x=Start+i*Pitch;
-                    bool l=i==k.Left.Index,r=i==k.Right.Index;
+                    bool l=i==lc.Index,r=i==rc.Index;
                     string key=Row.At(k.Layer,i,1);
                     bool active=key=="Ctrl"&&k.CtrlActive||key=="Alt"&&k.AltActive;
                     Color face=active?(VisualStyle.Dark?VisualStyle.Popup:VisualStyle.Flick):
@@ -76,7 +85,7 @@ namespace StickKeyboard
                     using(var b=new SolidBrush(face))g.FillRectangle(b,x,Top,Pitch,FaceHeight);
                     using(var pen=new Pen(VisualStyle.Stroke))g.DrawRectangle(pen,x,Top,Pitch,FaceHeight);
                     for(int chosen=0;chosen<=2;chosen+=2)
-                    if((l&&k.Left.Band==chosen)||(r&&k.Right.Band==chosen))
+                    if((l&&lc.Band==chosen)||(r&&rc.Band==chosen))
                     {
                         int edge=Top+(chosen==0?0:FaceHeight);
                         using(var brush=new SolidBrush(VisualStyle.Flick))
@@ -85,7 +94,7 @@ namespace StickKeyboard
                     for(int j=0;j<3;j++)
                     {
                         string value=Caption(k.Resolve(Row.At(k.Layer,i,j)));
-                        Color ink=j==1?VisualStyle.Ink:(l&&k.Left.Band==j||r&&k.Right.Band==j)?Color.FromArgb(35,42,51):VisualStyle.Muted;
+                        Color ink=j==1?VisualStyle.Ink:(l&&lc.Band==j||r&&rc.Band==j)?Color.FromArgb(35,42,51):VisualStyle.Muted;
                         Font font=j==1?(value.Length>1?small:main):hint;
                         Label(g,value,font,ink,new Rectangle(x,Top-11+j*43,Pitch,56));
                     }

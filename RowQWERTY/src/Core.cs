@@ -45,7 +45,7 @@ namespace StickKeyboard
     internal sealed class Keyboard
     {
         public int Layer;
-        public readonly Cursor Left,Right;
+        public readonly RowCursor Left,Right;
         public const int MaxLength=240;
         public const int ChatboxLimit=144;
         // VRChat kana chat mode: keys accumulate into the local text buffer and
@@ -159,8 +159,8 @@ namespace StickKeyboard
         public Func<Emission,bool> ExternalOutput;
         public Keyboard()
         {
-            Left=new Cursor(3);
-            Right=new Cursor(7);
+            Left=new RowCursor(3);
+            Right=new RowCursor(7);
         }
         // Immutable-for-render copy: never feed input into this snapshot.
         private Keyboard(Keyboard source)

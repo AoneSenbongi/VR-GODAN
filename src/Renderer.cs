@@ -58,6 +58,9 @@ namespace StickKeyboard
         }
         internal static int HitTestCanvas(Keyboard state,float x,float y,bool editor)
         {
+#if COMBINED
+            if(state.Preferences.UseRow)return RowRenderer.HitTestCanvas(state,x-LeftExtension,y-(Height-RowRenderer.Height)/2,editor);
+#endif
             return HitTest(state,x+OriginX,y+OriginY-(editor?EditorHeight:0));
         }
         private static void Cap(Graphics g,Keyboard state,Key key,RectangleF box,bool selected,bool left,bool panel)
@@ -113,6 +116,16 @@ namespace StickKeyboard
         public static Bitmap Draw(Keyboard state,string status,bool shown,bool editor=false)
         {
             if(state.Menu.Open)return state.Menu.Draw(state.Preferences,editor);
+#if COMBINED
+            if(state.Preferences.UseRow)
+            {
+                var result=new Bitmap(Width,Height+(editor?EditorHeight:0));
+                using(var g=Graphics.FromImage(result))
+                using(var strip=RowRenderer.Draw(state,status,shown,editor))
+                    g.DrawImageUnscaled(strip,LeftExtension,(Height-RowRenderer.Height)/2);
+                return result;
+            }
+#endif
             if(state.Right.FlickMode&&state.Right.Candidate!=Direction.None)return DrawUncached(state,status,shown,editor);
             Board right=state.Layout.Keys[state.Right.Index].Board;
             if(right==Board.SideRight)right=Board.Consonants;
