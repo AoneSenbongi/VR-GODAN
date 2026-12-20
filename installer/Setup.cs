@@ -7,6 +7,23 @@ using System.Windows.Forms;
 
 internal static class Setup
 {
+    private static string Install(string staging, string installed)
+    {
+        string backup = null;
+        if (Directory.Exists(installed))
+        {
+            backup = installed + ".backup-" + Guid.NewGuid().ToString("N");
+            Directory.Move(installed, backup);
+        }
+        try { Directory.Move(staging, installed); }
+        catch
+        {
+            if (backup != null) Directory.Move(backup, installed);
+            throw;
+        }
+        return backup;
+    }
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -15,7 +32,7 @@ internal static class Setup
         try
         {
             if (!verify && MessageBox.Show(
-                "現在のユーザーに VR GODAN 1.0.1 をインストールしますか？",
+                "現在のユーザーに VR GODAN 1.0.2 をインストールしますか？",
                 "VR GODAN Setup", MessageBoxButtons.OKCancel) != DialogResult.OK)
                 return 0;
             string root = Path.Combine(Environment.GetFolderPath(
@@ -30,11 +47,30 @@ internal static class Setup
             FileVersionInfo.GetVersionInfo(executable);
             if (!File.Exists(Path.Combine(staging, "dist", "input", "actions.json")))
                 throw new IOException("入力設定が見つかりません。");
-            if (verify) return 0;
-            string installed = Path.Combine(root, "1.0.1");
+            if (verify)
+            {
+                string test = Path.Combine(staging, "update-test");
+                string before = Path.Combine(test, "installed");
+                string after = Path.Combine(test, "incoming");
+                Directory.CreateDirectory(before);
+                Directory.CreateDirectory(after);
+                File.WriteAllText(Path.Combine(before, "old"), "");
+                File.WriteAllText(Path.Combine(after, "new"), "");
+                string backup = Install(after, before);
+                if (!File.Exists(Path.Combine(before,"new")) || !File.Exists(Path.Combine(backup,"old"))) return 1;
+                try { Install(after, before); return 1; }
+                catch (DirectoryNotFoundException) { return File.Exists(Path.Combine(before,"new")) ? 0 : 1; }
+            }
+            string installed = Path.Combine(root, "1.0.2");
             if (Directory.Exists(installed))
-                throw new IOException("1.0.1 はインストール済みです。");
-            Directory.Move(staging, installed);
+            {
+                if (!File.Exists(Path.Combine(installed,"dist","VRGODAN.exe")))
+                    throw new IOException("既存フォルダーのVR GODANを確認できません。");
+                if (MessageBox.Show("VR GODANを終了してから更新してください。旧版をバックアップして更新しますか？",
+                    "VR GODAN Setup", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return 0;
+            }
+            Install(staging, installed);
             staging = null;
             MessageBox.Show("インストールしました。SteamVR起動後に dist の VRGODAN.exe を一度開くと、自動起動が登録されます。", "VR GODAN Setup");
             Process.Start("explorer.exe", "\"" + Path.Combine(installed, "dist") + "\"");

@@ -60,17 +60,20 @@ namespace StickKeyboard
                 case "「":return "[";case "」":return "]";
                 case "『":return "z[";case "』":return "z]";
                 case "（":return "(";case "）":return ")";
-                case "、":case "，":return ",";
                 case "。":case "．":return ".";
                 default:return null;
             }
+        }
+        internal static string WindowsValue(string value)
+        {
+            return value=="、"||value=="，"?",":value;
         }
         private bool ImeOpen()
         {
             GUI gui=new GUI{size=(uint)Marshal.SizeOf(typeof(GUI))};
             if(!GetGUIThreadInfo(thread,ref gui))return false;
             IntPtr ime=ImmGetDefaultIMEWnd(gui.focus),result;
-            return ime!=IntPtr.Zero&&SendMessageTimeout(ime,0x283,new IntPtr(5),IntPtr.Zero,2,20,out result)!=IntPtr.Zero&&result==new IntPtr(1);
+            return ime!=IntPtr.Zero&&SendMessageTimeout(ime,0x283,new IntPtr(5),IntPtr.Zero,2,1,out result)!=IntPtr.Zero&&result==new IntPtr(1);
         }
         private static bool AppendNativeSequence(List<INPUT> list,string sequence,IntPtr layout)
         {
@@ -87,7 +90,11 @@ namespace StickKeyboard
             list.AddRange(batch);return true;
         }
         [DllImport("user32.dll",SetLastError=true)]private static extern uint SendInput(uint count,INPUT[] inputs,int size);
-        private IntPtr target;
+        private IntPtr target,field;
+        internal static bool SameField(IntPtr expected,IntPtr current)
+        {
+            return current!=IntPtr.Zero&&(expected==IntPtr.Zero||expected==current);
+        }
         private readonly List<ushort> previousModifiers=new List<ushort>();
         private uint pid,thread;
         private IntPtr processHandle;
@@ -129,7 +136,7 @@ namespace StickKeyboard
             previousModifiers.Clear();
             if(processHandle!=IntPtr.Zero){CloseHandle(processHandle);processHandle=IntPtr.Zero;}
             Active=false;
-            target=IntPtr.Zero;
+            target=field=IntPtr.Zero;
             Status=reason;
         }
         public bool Validate()
@@ -146,12 +153,13 @@ namespace StickKeyboard
                 ;
                 if(!IsWindow(target)||GetForegroundWindow()!=target||currentPid!=pid||currentThread!=thread||
                 processHandle==IntPtr.Zero||WaitForSingleObject(processHandle,0)!=258||!GetGUIThreadInfo(thread,ref gui)||
-                gui.focus==IntPtr.Zero||(gui.flags&0x1e)!=0)
+                !SameField(field,gui.focus)||(gui.flags&0x1e)!=0)
                 {
                     AppLog.Write("output_focus_lost","foreground="+GetForegroundWindow()+"; target="+target+"; focus="+gui.focus+"; flags="+gui.flags);
                     Stop("External input stopped: target/focus changed");
                     return false;
                 }
+                field=gui.focus;
                 return true;
             }
             catch
@@ -174,6 +182,31 @@ namespace StickKeyboard
             }
             ;
         }
+        [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+        private static extern int GetClassName(IntPtr hwnd,System.Text.StringBuilder name,int max);
+        [DllImport("user32.dll",CharSet=CharSet.Unicode,EntryPoint="SendMessageTimeoutW",ExactSpelling=true)]
+        private static extern IntPtr ReadEdit(IntPtr hwnd,uint message,IntPtr count,System.Text.StringBuilder text,uint flags,uint timeout,out IntPtr result);
+        internal static bool MatchesPair(string text,int start,int end,string original)
+        {
+            if(start!=end||end<2||end>text.Length||original==null||original.Length!=1)return false;
+            string group="、，,".Contains(original)?"、，,":"。．.".Contains(original)?"。．.":"";
+            return text[end-2]==text[end-1]&&group.IndexOf(text[end-1])>=0;
+        }
+        private bool CanReplace(string original)
+        {
+            var name=new System.Text.StringBuilder(128);
+            GetClassName(field,name,name.Capacity);
+            string type=name.ToString();
+            if(!type.Equals("Edit",StringComparison.OrdinalIgnoreCase)&&!type.StartsWith("WindowsForms10.EDIT.",StringComparison.OrdinalIgnoreCase))return false;
+            IntPtr password,selection,count;
+            if(SendMessageTimeout(field,0xD2,IntPtr.Zero,IntPtr.Zero,2,5,out password)==IntPtr.Zero||password!=IntPtr.Zero||
+               SendMessageTimeout(field,0xB0,IntPtr.Zero,IntPtr.Zero,2,5,out selection)==IntPtr.Zero)return false;
+            int start=(int)(selection.ToInt64()&65535),end=(int)((selection.ToInt64()>>16)&65535);
+            if(start!=end||end<2||end>4096)return false;
+            var text=new System.Text.StringBuilder(end+1);
+            return ReadEdit(field,13,new IntPtr(text.Capacity),text,2,5,out count)!=IntPtr.Zero&&count.ToInt64()==end&&
+                MatchesPair(text.ToString(),start,end,original);
+        }
         public bool Send(Emission e)
         {
             if(!Validate())return false;
@@ -185,10 +218,15 @@ namespace StickKeyboard
             List<INPUT> list=new List<INPUT>();
             if(e.DeleteBefore!=0){
                 if(e.DeleteBefore!=2||e.Value!="…"||e.Ctrl||e.Alt){Stop("External input stopped: invalid replacement");return false;}
+                if(!CanReplace(e.OriginalValue))
+                {
+                    e.DeleteBefore=0;
+                    e.Value=e.OriginalValue??e.Value;
+                }
                 for(int i=0;i<e.DeleteBefore;i++){list.Add(Key(8,0,0));list.Add(Key(8,0,2));}
             }
             List<ushort> mods=new List<ushort>();
-            string v=e.Value;
+            string v=WindowsValue(e.Value);
             if(v=="Undo")
             {
                 v="z";
@@ -279,12 +317,13 @@ namespace StickKeyboard
             }
             return Validate();
         }
-        public bool SendCurrent(Emission e)
+        public bool SendCurrent(Emission e,Action<string> startField=null)
         {
             bool changed=!Active||!Validate();
             if(changed)
             {
                 if(!Begin())return false;
+                if(startField!=null)startField(e.OriginalValue??e.Value);
                 // Never delete punctuation that belonged to a previous foreground app.
                 if(e.DeleteBefore>0){e.DeleteBefore=0;e.Value=e.OriginalValue??e.Value;}
             }

@@ -111,6 +111,25 @@ namespace StickKeyboard
         public static int Run(string root)
         {
             passed.Clear();
+            A(!ForegroundSession.SameField(new IntPtr(1),new IntPtr(2))&&ForegroundSession.SameField(new IntPtr(1),new IntPtr(1)),"Changing child focus invalidates the session");
+            A(ForegroundSession.MatchesPair("a,,",3,3,"，")&&!ForegroundSession.MatchesPair("abc",3,3,"，")
+                &&!ForegroundSession.MatchesPair("a,,",1,3,"，")&&!ForegroundSession.MatchesPair("a,,",3,3,"．"),"Only replace verified punctuation without selection");
+            A(MainForm.RetryFocus(1,1,2,true,true)&&!MainForm.RetryFocus(1,1,2,false,true)
+                &&!MainForm.RetryFocus(1,1,2,true,false)&&!MainForm.RetryFocus(4,1,2,true,true)
+                &&!MainForm.RetryFocus(1,1,0,true,true),"Focus retries bounded by time, chat and foreground");
+            Keyboard changedField=new Keyboard();
+            int deletions=0;
+            changedField.ExternalOutput=delegate(Emission item){deletions+=item.DeleteBefore;return true;};
+            changedField.Apply(",");
+            changedField.StartField(",");
+            changedField.Apply(",");
+            A(deletions==0,"Two commas in new field do not trigger replacement");
+            changedField.Apply(",");
+            A(deletions==2,"Third comma in new field triggers replacement");
+            var capsIndicator=new Keyboard();
+            capsIndicator.Apply("Shift");
+            capsIndicator.Apply("Shift");
+            A(capsIndicator.CapsLock&&!capsIndicator.ShiftActive&&capsIndicator.ModifierActive(capsIndicator.Layout.Keys[capsIndicator.Layout.Find("Shift")]),"Shift stays highlighted under Caps Lock");
             A(!MainForm.AllowWindowsKey(true,"Enter")&&MainForm.AllowWindowsKey(true,"a")
               &&MainForm.AllowWindowsKey(false,"Enter"),"Detected chat accepts text but reserves submission for VRChat");
             var hiddenPanel=new Keyboard();
@@ -246,9 +265,10 @@ namespace StickKeyboard
             Keyboard gentle=new Keyboard();Arm(gentle);Step(gentle,N,H(.38f,0,grip:true));Step(gentle,N,H(grip:true));A(gentle.Text=="g","Short .38 flick accepted on simultaneous grip");
             gentle=new Keyboard();Arm(gentle);Step(gentle,N,H(.38f,0));A(Current(gentle,false)=="k","Lower flick threshold does not alter navigation threshold");
             gentle=new Keyboard();Step(gentle,N,H(.8f,0,grip:true));Step(gentle,N,H(grip:true));A(gentle.Text=="","Startup deflected grip still requires neutral");
-            foreach(string plannedSymbol in new[]{"…","‥","「","」","「」","『","』","（","）","，","．"})
+            foreach(string plannedSymbol in new[]{"…","‥","「","」","「」","『","』","（","）","．"})
                 A(ForegroundSession.CompositionSequence(plannedSymbol,true)!=null&&ForegroundSession.CompositionSequence(plannedSymbol,false)==null,"IME-native punctuation plan only while open "+plannedSymbol);
             A(ForegroundSession.CompositionSequence("…",true)=="z."&&ForegroundSession.CompositionSequence("「」",true)=="[]","Meltype ellipsis and bracket-pair native sequences");
+            foreach(string comma in new[]{"、","，",","}) A(ForegroundSession.WindowsValue(comma)==",","Physical comma regardless of IME "+comma);
             Keyboard accessibleCase=new Keyboard();Arm(accessibleCase);accessibleCase.Right.Index=accessibleCase.Layout.Find("n");accessibleCase.Right.Column=0;
             Step(accessibleCase,N,H(0,-1));A(Current(accessibleCase,false)=="Esc","Replacement Escape key is reachable below N");
             string normalEscape=null;accessibleCase.ExternalOutput=delegate(Emission e){normalEscape=e.Value;return true;};Step(accessibleCase,N,N);Step(accessibleCase,N,H(select:true));
@@ -593,6 +613,10 @@ namespace StickKeyboard
             foreach(Key key in expanded.Layout.Keys)if(key.Board==Board.Commands)
                 A(Renderer.PanelBounds(expanded,key)==Renderer.PanelBounds(ui,key),"Numpad keeps command geometry fixed "+key.Value);
             A(Renderer.Bounds(expanded,expanded.Layout.Keys[expanded.Layout.Find("7")]).Left==-112,"Numpad extends one full column to the left");
+            expanded.Apply("CapsLock");
+            using(Bitmap lit=Renderer.Draw(expanded,null,true))
+                A(lit.GetPixel(22,14).ToArgb()==(VisualStyle.Dark?VisualStyle.Popup:VisualStyle.Flick).ToArgb(),"Caps lights Shift on numpad");
+            expanded.Apply("CapsLock");
             Keyboard stableRight=new Keyboard();Arm(stableRight);stableRight.Right.Index=stableRight.Layout.Find("Enter");stableRight.Right.Column=3;
             int rightBefore=stableRight.Right.Index;Step(stableRight,H(grip:true),N);
             A(stableRight.Right.Index==rightBefore,"Opening numpad preserves selected right operation");Step(stableRight,N,N);
@@ -835,6 +859,15 @@ namespace StickKeyboard
             k=new Keyboard();List<Emission> output=new List<Emission>();k.ExternalOutput=delegate(Emission e){output.Add(e);return true;};for(int i=0;i<3;i++)k.Apply("．");
             A(output.Count==3&&output[0].DeleteBefore==0&&output[1].DeleteBefore==0&&output[2].Value=="…"&&output[2].DeleteBefore==2&&k.Text=="","External ellipsis replaces only own previous two in one command");
             string settingsPath=Path.Combine(root,"artifacts","preferences-"+Guid.NewGuid().ToString("N"),"settings.json");
+            string legacyDir=Path.GetDirectoryName(settingsPath),newDir=Path.Combine(legacyDir,"new");
+            Directory.CreateDirectory(legacyDir);
+            File.WriteAllText(settingsPath,"old");
+            File.WriteAllText(Path.Combine(legacyDir,"chatbox-template.png"),"template");
+            PrototypeSettings.ImportLegacy(legacyDir,newDir);
+            A(File.ReadAllText(Path.Combine(newDir,"settings.json"))=="old"&&File.Exists(Path.Combine(newDir,"chatbox-template.png")),"Import legacy preferences and template");
+            File.WriteAllText(Path.Combine(newDir,"settings.json"),"new");
+            PrototypeSettings.ImportLegacy(legacyDir,newDir);
+            A(File.ReadAllText(Path.Combine(newDir,"settings.json"))=="new"&&File.ReadAllText(settingsPath)=="old","Never overwrite either settings file");
             PrototypeSettings preferences=new PrototypeSettings{Theme=KeyboardTheme.Light,Comma=",",Period="。"};preferences.Save(settingsPath);PrototypeSettings loaded=PrototypeSettings.Load(settingsPath);
             A(loaded.Theme==KeyboardTheme.Light&&loaded.Comma==","&&loaded.Period=="。","Theme/punctuation settings persist");
             preferences.Theme=KeyboardTheme.Dark;preferences.Comma="，";preferences.Save(settingsPath);A(PrototypeSettings.Load(settingsPath).Theme==KeyboardTheme.Dark,"Atomic preference update");
@@ -1299,7 +1332,7 @@ namespace StickKeyboard
                 ),"Replace selection");
                 Pump(100);
                 A(WaitText(box,"x"),"External Ctrl A edits only target (actual="+ReadText(box)+"; keys="+File.ReadAllText(path+".keys")+")");
-                Keyboard punctuation=new Keyboard();punctuation.ExternalOutput=session.Send;for(int i=0;i<3;i++)punctuation.Apply("．");A(WaitText(box,"x…"),"Real external three-period replacement (actual="+ReadText(box)+"; "+session.Status+")");
+                Keyboard punctuation=new Keyboard();punctuation.ExternalOutput=session.Send;for(int i=0;i<3;i++)punctuation.Apply(",");Pump(50);A(WaitText(box,"x…"),"Real external three-period replacement (actual="+ReadText(box)+"; "+session.Status+")");
                 foreach(string pair in new[]{"()","「」"})
                 {
                     SendMessage(box,0x0c,IntPtr.Zero,new StringBuilder(""));

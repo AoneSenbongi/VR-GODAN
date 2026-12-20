@@ -10,7 +10,16 @@ namespace StickKeyboard {
   public int IdleHideSeconds=5;
   public bool AutoShowChatbox=false;
   internal static readonly string[] Commas={"、","，",","},Periods={"。","．","."},SendTargets={"Windows","Vrchat"};
-  internal static string UserPath {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MeltypeVR","StickKeyboardPrototype","settings.json");}}
+  internal static string LegacyDirectory {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MeltypeVR","StickKeyboardPrototype");}}
+  internal static void ImportLegacy(string source,string destination){
+   foreach(string name in new[]{"settings.json","chatbox-template.png"}){
+    string old=Path.Combine(source,name),current=Path.Combine(destination,name);
+    if(!File.Exists(old)||File.Exists(current))continue;
+    Directory.CreateDirectory(destination);
+    File.Copy(old,current,false);
+   }
+  }
+  internal static string UserPath {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VR GODAN","settings.json");}}
   public static PrototypeSettings Load(string path){
    try{if(File.Exists(path)){PrototypeSettings p=new JavaScriptSerializer().Deserialize<PrototypeSettings>(File.ReadAllText(path));if(p!=null&&Enum.IsDefined(typeof(KeyboardTheme),p.Theme)&&Array.IndexOf(Commas,p.Comma)>=0&&Array.IndexOf(Periods,p.Period)>=0){
     if(Array.IndexOf(SendTargets,p.SendTarget)<0)p.SendTarget="Windows"; // settings written before the VRChat mode

@@ -217,6 +217,15 @@ namespace StickKeyboard
         public readonly PrototypeSettings Preferences=new PrototypeSettings();
         private string repeatedPunctuation;
         private int punctuationCount;
+        public void StartField(string value)
+        {
+            ResetPunctuation();
+            if(value!=null&&value.Length==1&&"、。，．,.".IndexOf(value[0])>=0&&!CtrlActive&&!AltActive)
+            {
+                repeatedPunctuation=value;
+                punctuationCount=1;
+            }
+        }
         public void ResetPunctuation(){repeatedPunctuation=null;punctuationCount=0;}
         private bool clicksArmed;
         private bool heldShift,heldCtrl,latchedCtrl,latchedShift,faceDeleteHeld;
@@ -368,7 +377,7 @@ namespace StickKeyboard
         }
         public bool ModifierActive(Key k)
         {
-            return k.Value=="Shift"&&ShiftActive||k.Value=="Ctrl"&&CtrlActive||k.Value=="Alt"&&AltActive||k.Value=="CapsLock"&&CapsLock;
+            return k.Value=="Shift"&&(ShiftActive||CapsLock)||k.Value=="Ctrl"&&CtrlActive||k.Value=="Alt"&&AltActive||k.Value=="CapsLock"&&CapsLock;
         }
         private void Remember()
         {

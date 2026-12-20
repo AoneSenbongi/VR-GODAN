@@ -117,11 +117,15 @@ namespace StickKeyboard
             }
             bool changed;
             string path=AppManifest.Ensure(out changed);
-            foreach(string older in Directory.GetFiles(AppManifest.UserDirectory,"app*.vrmanifest"))
+            foreach(string directory in new[]{AppManifest.UserDirectory,PrototypeSettings.LegacyDirectory})
+            {
+            if(!Directory.Exists(directory))continue;
+            foreach(string older in Directory.GetFiles(directory,"app*.vrmanifest"))
             {
                 if(String.Equals(older,path,StringComparison.OrdinalIgnoreCase))continue;
                 var removed=OpenVR.Applications.RemoveApplicationManifest(older);
                 if(removed!=EVRApplicationError.None&&removed!=EVRApplicationError.NoManifest&&removed!=EVRApplicationError.InvalidManifest)throw new InvalidOperationException("Remove previous keyboard registration: "+removed);
+            }
             }
             EVRApplicationError added=OpenVR.Applications.AddApplicationManifest(path,false);
             return added;

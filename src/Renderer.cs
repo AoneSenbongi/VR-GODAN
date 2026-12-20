@@ -179,6 +179,13 @@ namespace StickKeyboard
                 }
                 string notice=!shown?"非表示":state.OscMode?OscNotice(state):mods.Length>0?mods.Trim():status;
                 if(!String.IsNullOrEmpty(notice))Text(g,notice,18,VisualStyle.Muted,new RectangleF(16+LeftExtension,12+editorOffset,960,24),true);
+                if(LargeNumpad(state)&&(state.CapsLock||state.ShiftActive))
+                {
+                    RectangleF badge=new RectangleF(16,6+editorOffset,100,36);
+                    using(Brush active=new SolidBrush(VisualStyle.Dark?VisualStyle.Popup:VisualStyle.Flick))
+                        g.FillRectangle(active,badge);
+                    Text(g,"⇧",24,VisualStyle.Ink,badge,true);
+                }
                 g.TranslateTransform(-OriginX,-OriginY+editorOffset);
                 using(Brush b=new SolidBrush(VisualStyle.Keyboard))g.FillRectangle(b,80,240,960,430);
                 Board right=state.Layout.Keys[state.Right.Index].Board;

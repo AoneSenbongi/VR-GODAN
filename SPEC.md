@@ -16,7 +16,7 @@ Scope: this standalone prototype only; no Android/Windows IME changes or publica
   World/standing space anchor; later head motion does not move it. Not VRChat-world
   attachment. Hold R3+right grip to move/rotate with preserved controller offset.
 - System/light/dark themes and punctuation choices remain persistent in per-user settings.
-  Identical own comma/period three times replaces two preceding characters with ….
+  Triple punctuation replaces two characters locally. Windows requires the same focused control and a verified matching suffix in a standard Edit field. Otherwise type normally.
 
 ## Selection and input
 
@@ -66,14 +66,16 @@ Scope: this standalone prototype only; no Android/Windows IME changes or publica
 - Letters/digits/edit/shortcut keys use native VKs. ASCII punctuation uses target-thread
   VkKeyScanEx mapping and Shift, not Unicode packets (including !/? and parentheses).
 - Special Japanese punctuation queries target focus default IME window open status
-  with bounded 20ms WM_IME_CONTROL. In open mode send native sequences: … z., ‥ z,,
-  「」 [], 『』 z[/z], Japanese comma/period native comma/period. Otherwise explicit
+  with bounded 1ms WM_IME_CONTROL. In open mode send native sequences: … z., ‥ z,,
+  「」 [], 『』 z[/z], Japanese period native period. Otherwise explicit
   Japanese characters use Unicode. Paired brackets send both plus Left in one batch.
   Do not force Enter, change user's IME, or rewrite composition cross-process.
 - Half/full-width key emits VK_KANJI. Selected Windows IME owns conversion/composition;
   Meltype engine is not embedded/installed. Per-IME composition is a physical check.
 - No native XSOverlay keyboard replacement/provider or WebView-specific integration.
   Focus-check/send race and same-window manual caret changes remain limitations.
+
+Retry a failed auto-focus request up to three times at 250 ms while chat remains open. Stop if the user changes foreground.
 
 ## VRChat kana chat delivery (2026-11-28)
 
@@ -109,7 +111,7 @@ Scope: this standalone prototype only; no Android/Windows IME changes or publica
   the only surface with the chatbox entry UI. Detection is shape matching anchored on the
   entry UI's teal-green send button: teal clusters (deep green gap g-r>120, blue tint
   b>g-100) become candidate placements, and the best luminance MAD score of the template
-  (a user-cropped PNG, %LOCALAPPDATA%\MeltypeVR\StickKeyboardPrototype\chatbox-template.png,
+  (a user-cropped PNG, %LOCALAPPDATA%\VR GODAN\chatbox-template.png,
   regenerated via --capture-chatbox-template when UI scale or placement changes) decides.
   Calibration on live captures: open 0.82 with the trimmed 250x68 template (0.77 before
   trimming), lime-video world 0.48, closed = no anchor; a plain color-count detection
@@ -166,8 +168,7 @@ Scope: this standalone prototype only; no Android/Windows IME changes or publica
   The VRChat kana chat target is the one approved buffer mode (see VRChat delivery);
   it never touches the Windows/IME path.
 - Normal-grid case slot is now Esc; English Caps remains in Commands.
-- Runtime registration uses a per-install-path manifest under LOCALAPPDATA/MeltypeVR/
-  StickKeyboardPrototype. Only owned old registrations are removed. Utility connection
+- Runtime registration uses a per-install-path manifest under LOCALAPPDATA/VR GODAN. Only owned old registrations are removed. Utility connection
   registers first, then reconnects as Overlay so SteamVR sees updated binary/action paths.
   OpenVR application-property strings are decoded as UTF-8, including Japanese paths.
 - Normal logs/settings are per-user, not written into the installation folder.
@@ -200,11 +201,14 @@ Opening five symbol pages, Commands and returning to letters must preserve left 
 
 ## Naming and inactive input pause (2026-11-04)
 
-User rejects MeltypeVR naming: the application uses the PC's selected IME. Use Stick Keyboard for window title, SteamVR registration/overlay name, guides and ZIP. Keep existing internal data locations/IPC identifiers for settings and running-instance compatibility; these are legacy identifiers, not branding. Intentional UpdateActionState with zero sets during tracking loss/dashboard pause may return NoActiveActionSet and must not disconnect the overlay. Retain errors for nonempty requests or other failures. Verify actual SteamVR overlay existence/visibility rather than only requested shown state.
+User rejects MeltypeVR naming: the application uses the PC's selected IME. Use Stick Keyboard for window title, SteamVR registration/overlay name, guides and ZIP. Copy legacy settings and chat template if missing. Keep existing IPC identifiers for settings and running-instance compatibility; these are legacy identifiers, not branding. Intentional UpdateActionState with zero sets during tracking loss/dashboard pause may return NoActiveActionSet and must not disconnect the overlay. Retain errors for nonempty requests or other failures. Verify actual SteamVR overlay existence/visibility rather than only requested shown state.
 
 
 ## Double-tap Shift Caps Lock (2026-11-04)
 
+Keep Shift highlighted throughout Caps Lock. Show the lit Shift indicator in the left header while the large numpad covers Shift.
+
 Two unused short taps of the same Shift control (L3, R3, or on-screen Shift) within350ms between releases toggle Caps Lock and clear one-shot Shift. While Caps Lock is active, one unused short Shift tap turns it off without leaving one-shot Shift. Single-tap/hold behavior remains. Different Shift controls do not form a pair. Input, Ctrl/Alt, grip use, long holds, hide/capture loss reset the double-tap candidate; L3+R3 show/hide and grip+click manipulation retain priority. Caps Lock is indicated using the existing CAPS status. No IME-side changes.
 
 
+- Windows sends 、 and ， as physical comma regardless of IME status. The IME selects the glyph.

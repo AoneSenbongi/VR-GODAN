@@ -222,6 +222,7 @@ namespace StickKeyboard
             shown=!startHidden;
             if(!desktop&&startHidden)startupRetry=new StartupRetry(30,2);
             saveSettings=useSavedSettings;
+            if(useSavedSettings)PrototypeSettings.ImportLegacy(PrototypeSettings.LegacyDirectory,AppManifest.UserDirectory);
             settings=useSavedSettings?PrototypeSettings.Load(PrototypeSettings.UserPath):new PrototypeSettings();
             keyboard.Preferences.Comma=settings.Comma;keyboard.Preferences.Period=settings.Period;
             VisualStyle.Theme=settings.Theme;VisualStyle.RefreshSystemTheme();
@@ -427,19 +428,34 @@ namespace StickKeyboard
             bool chatOpen=chatFocusSession;
             return (!chatOpen||(chatWindow!=IntPtr.Zero&&ForegroundSession.GetForegroundWindow()==chatWindow))
                 &&AllowWindowsKey(chatOpen,emission.Value)
-                &&output.SendCurrent(emission);
+                &&output.SendCurrent(emission,keyboard.StartField);
+        }
+        private int focusAttempts;
+        private double nextFocusAttempt;
+        internal static bool RetryFocus(int attempts,double due,double now,bool open,bool sameForeground)
+        {
+            return attempts>0&&attempts<4&&now>=due&&open&&sameForeground;
         }
         private void FocusChatWindow()
         {
             if(chatFocusSession)return;
             chatFocusSession=true;
+            previousChatForeground=ForegroundSession.GetForegroundWindow();
+            GetWindowThreadProcessId(previousChatForeground,out previousChatProcess);
+            AttemptFocus();
+        }
+        private void AttemptFocus()
+        {
+            focusAttempts++;
+            nextFocusAttempt=clock.Elapsed.TotalSeconds+.25;
             chatWindow=ChatboxWatch.FindVrchatWindow();
             if(chatWindow==IntPtr.Zero)return;
-            IntPtr foreground=ForegroundSession.GetForegroundWindow();
-            if(foreground==chatWindow)return;
-            GetWindowThreadProcessId(foreground,out previousChatProcess);
-            previousChatForeground=foreground;
-            AppLog.Write("chat_focus",TrySwitchForeground(chatWindow)?"VRChat focused":"VRChat foreground request not applied");
+            if(chatWindow==previousChatForeground||TrySwitchForeground(chatWindow))
+            {
+                focusAttempts=0;
+                AppLog.Write("chat_focus","VRChat focused");
+            }
+            else AppLog.Write("chat_focus","VRChat foreground request not applied");
         }
         private static bool TrySwitchForeground(IntPtr window)
         {
@@ -472,6 +488,7 @@ namespace StickKeyboard
                 AppLog.Write("chat_focus",TrySwitchForeground(previousChatForeground)
                     ?"previous window restored":"previous window foreground request not applied");
             chatWindow=previousChatForeground=IntPtr.Zero;
+            focusAttempts=0;
             chatFocusSession=false;
             previousChatProcess=0;
         }
@@ -715,6 +732,13 @@ namespace StickKeyboard
             }
             if (desktop) status = shown ? "Desktop simulation - WASD / arrows move; Q / P type" : "Hidden - press Esc or Show to continue";
             if(!shown&&chatFocusSession)RestoreChatForeground();
+            if(focusAttempts>0)
+            {
+                bool open=shown&&chatboxWatch!=null&&chatboxWatch.ChatboxOpen;
+                bool same=ForegroundSession.GetForegroundWindow()==previousChatForeground;
+                if(RetryFocus(focusAttempts,nextFocusAttempt,now,open,same))AttemptFocus();
+                else if(!same||!open||focusAttempts>=4)focusAttempts=0;
+            }
             if(previouslyShown&&!shown)PipelineTrace.Save();
             if(!desktop&&keyboard.OscMode)
             {
