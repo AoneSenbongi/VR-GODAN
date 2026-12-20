@@ -146,6 +146,23 @@ namespace StickKeyboard
             board.Update(new HandInput(1,0,false,true),grip,11.2);
             board.Update(grip,grip,12);
             if(board.Menu.Open)throw new Exception("active grip chord");
+             board.Update(idle,idle,13);
+             board.Update(grip,grip,14);
+             board.Update(grip,grip,14.51);
+             board.Update(idle,idle,15);
+             board.Update(new HandInput(0,1,false),idle,16);
+             board.Update(idle,idle,17);
+             board.Update(next,idle,18);
+             board.Update(idle,idle,19);
+             board.Update(pull,idle,20);
+             string file=System.IO.Path.Combine(System.IO.Path.GetTempPath(),Guid.NewGuid().ToString("N")+".json");
+             try
+             {
+                 board.Preferences.Save(file);
+                 var saved=PrototypeSettings.Load(file);
+                 if(saved.Theme!=KeyboardTheme.Light||saved.Vertical!=2)throw new Exception("menu persistence");
+             }
+             finally{System.IO.File.Delete(file);}
         }
         public static int Run(string root)
         {
