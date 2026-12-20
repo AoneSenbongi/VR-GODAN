@@ -112,6 +112,7 @@ namespace StickKeyboard
         private static string cachedSignature;
         public static Bitmap Draw(Keyboard state,string status,bool shown,bool editor=false)
         {
+            if(state.Menu.Open)return state.Menu.Draw(state.Preferences,editor);
             if(state.Right.FlickMode&&state.Right.Candidate!=Direction.None)return DrawUncached(state,status,shown,editor);
             Board right=state.Layout.Keys[state.Right.Index].Board;
             if(right==Board.SideRight)right=Board.Consonants;
@@ -145,6 +146,7 @@ namespace StickKeyboard
         }
         internal static Bitmap DrawUncached(Keyboard state,string status,bool shown,bool editor=false)
         {
+            if(state.Menu.Open)return state.Menu.Draw(state.Preferences,editor);
             bool flick=state.Right.FlickMode&&state.Right.Candidate!=Direction.None;
             Bitmap image=DrawGrid(state,status,shown,editor,flick);
             if(!flick)DrawCursors(image,state,editor);

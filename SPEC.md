@@ -212,3 +212,6 @@ Two unused short taps of the same Shift control (L3, R3, or on-screen Shift) wit
 
 
 - Windows sends 、 and ， as physical comma regardless of IME status. The IME selects the glyph.
+
+## VR settings
+Hold both grips at rest for 500 ms. Release both before navigation. Vertical selects, horizontal previews, trigger saves, grip cancels the pending edit and returns. Keep input and auto-hide suspended in the menu.

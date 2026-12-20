@@ -80,6 +80,13 @@ namespace StickKeyboard
         }
         public static void Previews(string root)
         {
+            var panel=new Keyboard();
+            var hold=new HandInput(0,0,false,true);
+            panel.Update(hold,hold,0);panel.Update(hold,hold,.51);
+            panel.Update(new HandInput(0,0,false),new HandInput(0,0,false),.6);
+            panel.Update(new HandInput(0,1,false),new HandInput(0,0,false),.7);
+            using(var bitmap=Renderer.Draw(panel,null,true))bitmap.Save(System.IO.Path.Combine(root,"artifacts","vr-settings.png"));
+
             VisualStyle.Theme=KeyboardTheme.Dark;Keyboard state=new Keyboard();
             using(Bitmap image=Renderer.Draw(state,null,true))image.Save(Path.Combine(root,"artifacts","preview.png"));
             Arm(state);Step(state,H(grip:true),N);Step(state,H(grip:true),N);
@@ -108,8 +115,41 @@ namespace StickKeyboard
             Step(k,N,H(x,y,grip:true));
             Step(k,N,H(grip:true));
         }
+        private static void TestMenu()
+        {
+            var board=new Keyboard();
+            var idle=new HandInput(0,0,false);
+            var grip=new HandInput(0,0,false,true);
+            var next=new HandInput(1,0,false);
+            var pull=new HandInput(0,0,true);
+            int sent=0;
+            board.ExternalOutput=delegate(Emission e){sent++;return true;};
+            board.Update(idle,idle,0);
+            board.Update(grip,grip,1);
+            board.Update(grip,grip,1.499);
+            if(board.Menu.Open)throw new Exception("early settings");
+            board.Update(grip,grip,1.5);
+            board.Update(grip,grip,1.6);
+            if(!board.RenderSnapshot().Menu.Open)throw new Exception("settings missing");
+            board.Update(idle,idle,2);
+            board.Update(next,idle,3);
+            board.Update(idle,idle,4);
+            board.Update(idle,pull,5);
+            if(board.Preferences.Theme!=KeyboardTheme.Light||!board.Menu.Changed)throw new Exception("commit");
+            board.Update(idle,idle,6);
+            board.Update(idle,next,7);
+            board.Update(idle,idle,8);
+            board.Update(grip,idle,9);
+            board.Update(idle,idle,10);
+            if(sent!=0||board.Menu.Open||board.Preferences.Theme!=KeyboardTheme.Light)throw new Exception("menu leak");
+            board.Update(grip,grip,11);
+            board.Update(new HandInput(1,0,false,true),grip,11.2);
+            board.Update(grip,grip,12);
+            if(board.Menu.Open)throw new Exception("active grip chord");
+        }
         public static int Run(string root)
         {
+            TestMenu();
             passed.Clear();
             A(!ForegroundSession.SameField(new IntPtr(1),new IntPtr(2))&&ForegroundSession.SameField(new IntPtr(1),new IntPtr(1)),"Changing child focus invalidates the session");
             A(ForegroundSession.MatchesPair("a,,",3,3,"，")&&!ForegroundSession.MatchesPair("abc",3,3,"，")

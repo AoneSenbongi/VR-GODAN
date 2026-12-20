@@ -9,6 +9,11 @@ namespace StickKeyboard {
   public string SendTarget="Windows";
   public int IdleHideSeconds=5;
   public bool AutoShowChatbox=false;
+   public int Haptics=2,Flick=1,Speed=1;
+   public int Vertical=1;
+   internal double RepeatSeconds {get{return Speed==0?.16:Speed==2?.075:.11;}}
+   internal float Amplitude {get{return Haptics==0?0:Haptics==1?.16f:Haptics==3?.65f:.35f;}}
+   internal PrototypeSettings Copy(){return (PrototypeSettings)MemberwiseClone();}
   internal static readonly string[] Commas={"、","，",","},Periods={"。","．","."},SendTargets={"Windows","Vrchat"};
   internal static string LegacyDirectory {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MeltypeVR","StickKeyboardPrototype");}}
   internal static void ImportLegacy(string source,string destination){
@@ -24,7 +29,11 @@ namespace StickKeyboard {
    try{if(File.Exists(path)){PrototypeSettings p=new JavaScriptSerializer().Deserialize<PrototypeSettings>(File.ReadAllText(path));if(p!=null&&Enum.IsDefined(typeof(KeyboardTheme),p.Theme)&&Array.IndexOf(Commas,p.Comma)>=0&&Array.IndexOf(Periods,p.Period)>=0){
     if(Array.IndexOf(SendTargets,p.SendTarget)<0)p.SendTarget="Windows"; // settings written before the VRChat mode
     if(p.IdleHideSeconds<0||p.IdleHideSeconds>360)p.IdleHideSeconds=5;
-    return p;}}}
+    if(p.Haptics<0||p.Haptics>3)p.Haptics=2;
+     if(p.Flick<0||p.Flick>2)p.Flick=1;
+     if(p.Speed<0||p.Speed>2)p.Speed=1;
+     if(p.Vertical<0||p.Vertical>2)p.Vertical=1;
+     return p;}}}
    catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
    return new PrototypeSettings();
   }

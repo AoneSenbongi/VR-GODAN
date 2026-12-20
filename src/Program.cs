@@ -224,7 +224,7 @@ namespace StickKeyboard
             saveSettings=useSavedSettings;
             if(useSavedSettings)PrototypeSettings.ImportLegacy(PrototypeSettings.LegacyDirectory,AppManifest.UserDirectory);
             settings=useSavedSettings?PrototypeSettings.Load(PrototypeSettings.UserPath):new PrototypeSettings();
-            keyboard.Preferences.Comma=settings.Comma;keyboard.Preferences.Period=settings.Period;
+            keyboard.Preferences=settings;
             VisualStyle.Theme=settings.Theme;VisualStyle.RefreshSystemTheme();
             keyboard.CopyText = delegate(string value)
             {
@@ -310,7 +310,7 @@ namespace StickKeyboard
             preview.BackColor = BackColor;
             preview.MouseDown+=delegate(object sender,MouseEventArgs e)
             {
-                if(!desktop||!shown||e.Button!=MouseButtons.Left)return;
+                if(keyboard.Menu.Open||!desktop||!shown||e.Button!=MouseButtons.Left)return;
                 int imageHeight=Renderer.Height+(desktop?Renderer.EditorHeight:0);
                 float scale=Math.Min(preview.ClientSize.Width/(float)Renderer.Width,preview.ClientSize.Height/(float)imageHeight);
                 float x=(e.X-(preview.ClientSize.Width-Renderer.Width*scale)/2)/scale;
@@ -390,7 +390,28 @@ namespace StickKeyboard
             ;
             status = desktop ? "Desktop simulation - release Q / P, then press to type" : "Not connected to SteamVR";
         }
+        private bool syncing;
+        private void SyncMenu()
+        {
+            keyboard.Menu.Changed=false;
+            syncing=true;
+            try
+            {
+                themeChoice.SelectedIndex=(int)settings.Theme;
+                commaChoice.SelectedIndex=Array.IndexOf(PrototypeSettings.Commas,settings.Comma);
+                periodChoice.SelectedIndex=Array.IndexOf(PrototypeSettings.Periods,settings.Period);
+                sendTargetChoice.SelectedIndex=Array.IndexOf(PrototypeSettings.SendTargets,settings.SendTarget);
+                idleChoice.SelectedIndex=Math.Max(0,Array.IndexOf(IdleValues,settings.IdleHideSeconds));
+                chatboxCheck.Checked=settings.AutoShowChatbox;
+
+            }
+            finally{syncing=false;}
+            detectedSendTarget=null;
+            RewireOutput();
+            SavePreferences();
+        }
         private void PreferencesChanged(object sender,EventArgs e){
+            if(syncing)return;
             if(themeChoice.SelectedIndex<0||commaChoice.SelectedIndex<0||periodChoice.SelectedIndex<0||sendTargetChoice.SelectedIndex<0||idleChoice.SelectedIndex<0)return;
             string previousSendTarget=settings.SendTarget;
             output.Stop("Foreground input");keyboard.Suspend();keys.Clear();
@@ -399,7 +420,10 @@ namespace StickKeyboard
             if(!settings.AutoShowChatbox||previousSendTarget!=settings.SendTarget)detectedSendTarget=null;
             RewireOutput();
             if(previousSendTarget!=settings.SendTarget)keyboard.Text="";
-            keyboard.Preferences.Comma=settings.Comma;keyboard.Preferences.Period=settings.Period;
+            SavePreferences();
+        }
+        private void SavePreferences()
+        {
             VisualStyle.Theme=settings.Theme;VisualStyle.RefreshSystemTheme();ApplyAppearance();dirty=true;
             try{if(saveSettings)settings.Save(PrototypeSettings.UserPath);}catch(IOException error){status="設定を保存できません: "+error.Message;AppLog.Write("settings_error",error.GetType().Name);}
         }
@@ -724,6 +748,8 @@ namespace StickKeyboard
                 }
             }
             else lastActivity=now;
+            if(keyboard.Menu.Changed)SyncMenu();
+            if(keyboard.Menu.Open){lastActivity=now;vrchatLastInput=now;}
             if(!desktop&&vr!=null&&settings.IdleHideSeconds>0&&shown&&now-lastActivity>=settings.IdleHideSeconds)
             {
                 // No input for a while: hide so the controllers belong to the game again.
@@ -743,7 +769,7 @@ namespace StickKeyboard
             if(!desktop&&keyboard.OscMode)
             {
                 if(keyboard.Text!=previousText)vrchatLastInput=now;
-                if(VrchatInputExpired(now-vrchatStarted,now-vrchatLastInput))
+                if(!keyboard.Menu.Open&&VrchatInputExpired(now-vrchatStarted,now-vrchatLastInput))
                 {
                     AppLog.Write("send_target_timeout","VRChat input timed out");
                     SetDetectedSendTarget("Windows");

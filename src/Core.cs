@@ -82,25 +82,25 @@ namespace StickKeyboard
             Column=columns.ContainsKey(board)?columns[board]:layout.Keys[Index].Column;
             Cancel();
         }
-        public static Direction Axis(float x,float y,Direction prior,bool preferVertical=false)
+        public static Direction Axis(float x,float y,Direction prior,bool preferVertical=false,float bias=1.4f)
         {
             float ax=Math.Abs(x),ay=Math.Abs(y);
             if(Math.Max(ax,ay)<.30f)return Direction.None;
             if(Math.Max(ax,ay)<.55f)return prior;
-            bool horizontal=ax>=(preferVertical?1.4f:1f)*ay;
+            bool horizontal=ax>=(preferVertical?bias:1f)*ay;
             if(Math.Abs(ax-ay)<.12f&&prior!=Direction.None)horizontal=prior==Direction.Left||prior==Direction.Right;
             return horizontal?(x<0?Direction.Left:Direction.Right):(y<0?Direction.Down:Direction.Up);
         }
-        private static Direction FlickAxis(float x,float y,Direction prior)
+        private static Direction FlickAxis(float x,float y,Direction prior,int sensitivity)
         {
             float ax=Math.Abs(x),ay=Math.Abs(y);
             if(Math.Max(ax,ay)<.30f)return Direction.None;
-            if(Math.Max(ax,ay)<.35f)return prior;
+            if(Math.Max(ax,ay)<(sensitivity==0?.5f:sensitivity==2?.31f:.35f))return prior;
             bool horizontal=ax>=ay;
             if(Math.Abs(ax-ay)<.08f&&prior!=Direction.None)horizontal=prior==Direction.Left||prior==Direction.Right;
             return horizontal?(x<0?Direction.Left:Direction.Right):(y<0?Direction.Down:Direction.Up);
         }
-        public string Update(Layout layout,HandInput input,double now,bool flick,bool allowClick=false,bool sideKeys=true,bool preferVertical=false)
+        public string Update(Layout layout,HandInput input,double now,bool flick,bool allowClick=false,bool sideKeys=true,bool preferVertical=false,PrototypeSettings options=null)
         {
             Moved=Committed=false;
             bool neutral=Math.Max(Math.Abs(input.X),Math.Abs(input.Y))<.30f;
@@ -131,7 +131,7 @@ namespace StickKeyboard
             armed=!input.Select;
             if(flick)
             {
-                Direction next=FlickAxis(input.X,input.Y,Candidate);
+                Direction next=FlickAxis(input.X,input.Y,Candidate,options==null?1:options.Flick);
                 if(neutral&&Candidate!=Direction.None)
                 {
                     string value=Layout.Flick(layout.Keys[FlickBase].Value,Candidate);
@@ -148,7 +148,7 @@ namespace StickKeyboard
                 return pressed&&neutral?layout.Keys[FlickBase].Value:null;
             }
             int previousIndex=Index;
-            Direction d=Axis(input.X,input.Y,direction,preferVertical);
+            Direction d=Axis(input.X,input.Y,direction,preferVertical,options==null?1.4f:1f+.4f*options.Vertical);
             if(direction!=Direction.None&&d!=Direction.None)d=direction;
             if(d==Direction.None)
             {
@@ -159,7 +159,7 @@ namespace StickKeyboard
                 int next=layout.Move(Index,d,ref Column,sideKeys);
                 Moved=next!=Index;
                 Index=next;
-                repeat=now+(d!=direction?.320:.110);
+                repeat=now+(d!=direction?.320:options==null?.110:options.RepeatSeconds);
                 direction=d;
             }
             string current=layout.Keys[Index].Value;
@@ -214,7 +214,8 @@ namespace StickKeyboard
             }
         }
         private string text="";
-        public readonly PrototypeSettings Preferences=new PrototypeSettings();
+        public PrototypeSettings Preferences=new PrototypeSettings();
+        internal VrSettings Menu=new VrSettings();
         private string repeatedPunctuation;
         private int punctuationCount;
         public void StartField(string value)
@@ -322,12 +323,12 @@ namespace StickKeyboard
             heldShift=source.heldShift;latchedShift=source.latchedShift;
             heldCtrl=source.heldCtrl;latchedCtrl=source.latchedCtrl;AltActive=source.AltActive;CapsLock=source.CapsLock;
             ExternalOutput=source.ExternalOutput;SymbolPage=source.SymbolPage;OscMode=source.OscMode;
-            Preferences.Comma=source.Preferences.Comma;Preferences.Period=source.Preferences.Period;
+            Preferences=source.Preferences.Copy();Menu=source.Menu.Snapshot();
         }
         internal Keyboard RenderSnapshot(){return new Keyboard(this);}
         internal bool SameVisual(Keyboard other)
         {
-            return other!=null&&text==other.text&&Caret==other.Caret&&AllSelected==other.AllSelected&&OscMode==other.OscMode&&
+            return other!=null&&Menu.View==other.Menu.View&&text==other.text&&Caret==other.Caret&&AllSelected==other.AllSelected&&OscMode==other.OscMode&&
                 ShiftActive==other.ShiftActive&&CtrlActive==other.CtrlActive&&AltActive==other.AltActive&&CapsLock==other.CapsLock&&
                 SymbolPage==other.SymbolPage&&Preferences.Comma==other.Preferences.Comma&&Preferences.Period==other.Preferences.Period&&
                 Left.Index==other.Left.Index&&Right.Index==other.Right.Index&&Right.FlickMode==other.Right.FlickMode&&
@@ -335,6 +336,7 @@ namespace StickKeyboard
         }
         public void Suspend()
         {
+            Menu.Reset();
             ClearShiftTap();
             heldShift=heldCtrl=faceDeleteHeld=false;
             leftShift.Reset();rightShift.Reset();rightCtrl.Reset();
@@ -588,6 +590,30 @@ namespace StickKeyboard
                 HideRequested=toggle;
                 return true;
             }
+            bool wasOpen=Menu.Open;
+            if(Menu.Handle(left,right,now,Preferences))
+            {
+                if(wasOpen!=Menu.Open)
+                 {
+                     if(Menu.Open&&restoreLeft>=0)
+                     {
+                         Left.Switch(Layout,Board.Vowels);
+                         Left.Index=restoreLeft;Left.Column=restoreColumn;restoreLeft=-1;
+                     }
+                     if(Menu.Open&&commandsGripActive)
+                     {
+                         Right.Switch(Layout,Board.Symbols);
+                         commandsGripActive=false;
+                     }
+                    Left.Suspend();Right.Suspend();
+                    ResetPunctuation();ClearShiftTap();
+                    faceDeleteHeld=heldShift=heldCtrl=false;
+                    leftShift.Reset();rightShift.Reset();rightCtrl.Reset();
+                    Array.Clear(faceArmed,0,faceArmed.Length);
+                    LeftPulse=RightPulse=true;
+                }
+                return true;
+            }
             bool[] raw=
             {
                 left.Button1,left.Button2,right.Button1
@@ -651,8 +677,8 @@ namespace StickKeyboard
                 Apply(operation);
                 return true;
             }
-            string r=Right.Update(Layout,right,now,right.Grip&&Layout.Keys[Right.Index].Board==Board.Consonants&&Layout.Keys[Right.Index].Value.Length==1,true);
-            string l=Left.Update(Layout,left,now,false,true,preferVertical:true);
+            string r=Right.Update(Layout,right,now,right.Grip&&Layout.Keys[Right.Index].Board==Board.Consonants&&Layout.Keys[Right.Index].Value.Length==1,true,options:Preferences);
+            string l=Left.Update(Layout,left,now,false,true,preferVertical:true,options:Preferences);
             if(Left.Moved)
             {
                 Moves++;

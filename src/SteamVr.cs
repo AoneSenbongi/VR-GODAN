@@ -305,8 +305,8 @@ namespace StickKeyboard
             bool wasResizing=leftGesture.Dragging;
             InputDigitalActionData_t grip=capture?Digital(rightGrip):new InputDigitalActionData_t();
             InputDigitalActionData_t leftHeld=capture?Digital(leftGrip):new InputDigitalActionData_t();
-            leftGesture.Update(lc.bState,leftHeld.bState,capture&&lc.bActive&&leftHeld.bActive&&!rc.bState);
-            rightGesture.Update(rc.bState,grip.bState,capture&&rc.bActive&&grip.bActive&&!lc.bState&&!leftGesture.Dragging);
+            leftGesture.Update(lc.bState,leftHeld.bState,!keyboard.Menu.Open&&capture&&lc.bActive&&leftHeld.bActive&&!rc.bState);
+            rightGesture.Update(rc.bState,grip.bState,!keyboard.Menu.Open&&capture&&rc.bActive&&grip.bActive&&!lc.bState&&!leftGesture.Dragging);
             if(!leftGesture.Dragging)scale.End();
             if(!rightGesture.Dragging)placement.End();
             bool changed = false;
@@ -362,8 +362,8 @@ namespace StickKeyboard
                     else changed |= keyboard.Update(left, right, now);
                     if (!keyboard.HideRequested)
                     {
-                        if (keyboard.LeftPulse) Pulse(leftHaptic);
-                        if (keyboard.RightPulse) Pulse(rightHaptic);
+                        if (keyboard.LeftPulse) Pulse(leftHaptic,keyboard.Preferences.Amplitude);
+                        if (keyboard.RightPulse) Pulse(rightHaptic,keyboard.Preferences.Amplitude);
                     }
                     if (keyboard.TakeHideRequest())
                     {
@@ -401,9 +401,10 @@ namespace StickKeyboard
             InputDigitalActionData_t d=Digital(action);
             return d.bActive&&d.bState;
         }
-        private void Pulse(ulong action)
+        private void Pulse(ulong action,float amplitude)
         {
-            EVRInputError error = OpenVR.Input.TriggerHapticVibrationAction(action, 0, 0.020f, 150f, 0.35f, 0);
+            if(amplitude<=0)return;
+            EVRInputError error = OpenVR.Input.TriggerHapticVibrationAction(action, 0, 0.020f, 150f, amplitude, 0);
             if (error != EVRInputError.None && error != lastHapticError) AppLog.Write("haptic_error", error.ToString());
             lastHapticError = error;
         }
