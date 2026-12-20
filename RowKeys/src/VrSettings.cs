@@ -121,12 +121,13 @@ namespace StickKeyboard
              {
                  g.TranslateTransform(Renderer.LeftExtension,editor?Renderer.EditorHeight:0);
                  g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
-                 using(var bg=new SolidBrush(Gray(26,239)))g.FillRectangle(bg,0,0,width,height);
+                 using(var bg=new SolidBrush(Gray(36,239)))g.FillRectangle(bg,0,0,width,height);
                  int rows=height<300?3:Names.Length;
                  int first=Math.Max(0,Math.Min(index-rows/2,Names.Length-rows));
                  int h=(height-16)/rows;
                  int x=248,w=width-x-16;
-                 g.FillRectangle(panel,16,8,x-28,h*rows);
+                 if(VisualStyle.Dark)g.DrawLine(line,x-6,16,x-6,height-16);
+                else g.FillRectangle(panel,16,8,x-28,h*rows);
                  int mid=8+h*rows/2;
                  g.DrawString("設定",font,ink,new RectangleF(36,mid-75,104,40),left);
                  g.DrawString((index+1)+" / "+Names.Length,small,muted,new RectangleF(132,mid-75,80,40),right);
@@ -141,16 +142,17 @@ namespace StickKeyboard
                      int current=Selection(i,p);
                      string label=Choices[i][selected?choice:current];
                     if(selected&&current!=choice)label+=" *";
-                     g.FillRectangle(selected?key:panel,x,y,w,h);
-                     if(i!=first)g.DrawLine(line,x,y,x+w,y);
+                     if(!VisualStyle.Dark)g.FillRectangle(selected?key:panel,x,y,w,h);
+                     if(i!=first)g.DrawLine(line,x+(VisualStyle.Dark?24:0),y,x+w,y);
                      if(selected)
                      {
-                         g.FillRectangle(accent,x,y,4,h);
+                         if(VisualStyle.Dark)g.FillEllipse(accent,x+4,y+h/2-4,8,8);
+                        else g.FillRectangle(accent,x,y,4,h);
                          g.DrawString("‹",font,accent,new RectangleF(x+w-242,y,28,h),left);
                          g.DrawString("›",font,accent,new RectangleF(x+w-48,y,28,h),right);
                      }
                      g.DrawString(Names[i],font,selected?ink:muted,new RectangleF(x+24,y,360,h),left);
-                     g.DrawString(label,font,selected&&choice!=current?accent:ink,new RectangleF(x+w-208,y,148,h),right);
+                     g.DrawString(label,font,selected?accent:VisualStyle.Dark?muted:ink,new RectangleF(x+w-208,y,148,h),right);
                  }
              }
              return image;
