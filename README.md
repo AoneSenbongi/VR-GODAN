@@ -1,13 +1,26 @@
-# VR GODAN
+# VR Stick Keyboards
+
+SteamVR用のキーボードを2種類収録。どちらもWindows 10／11の64bit版で使える。
+
+| アプリ | 配列 | インストーラー |
+|---|---|---|
+| VR GODAN | 左手は母音、右手は子音 | VRGODAN-Setup.exe |
+| [VR RowKeys](RowKeys/README.md) | 一段QWERTY。両手で全列を選択 | VRRowKeys-Setup.exe |
+
+使いたい方を1つ選ぶ。両方を試す場合は先に起動中のキーボードを閉じる。各アプリは接続時に自動起動を登録するため、SteamVRのスタートアップ設定で使わない方をオフにする。
+
+どちらも両グリップを0.5秒長押しすると設定を開ける。RowKeysのビルドは RowKeys/Build.ps1、GODANは Build.ps1 を使う。配布用のビルドは Build-Preview.ps1 で行う。
+
+## VR GODAN
 
 Windows 10／11の64bit版、SteamVR、VRコントローラーで使う試作です。
 .NET Framework 4.8が必要です。
 
 ## 最初の起動
 
-同じバージョンを更新するときは、VR GODANを終了してから `Setup.exe` を実行します。以前のフォルダーは同じ場所にバックアップとして残ります。
+同じバージョンを更新するときは、VR GODANを終了してから `VRGODAN-Setup.exe` を実行します。以前のフォルダーは同じ場所にバックアップとして残ります。
 
-1. GitHub Releasesから `Setup.exe` を入手して実行します。インストール後に本体フォルダーが開きます。
+1. GitHub Releasesから `VRGODAN-Setup.exe` を入手して実行します。インストール後に本体フォルダーが開きます。
 2. SteamVRを起動し、本体フォルダーの `VRGODAN.exe` を開きます。接続に成功するとSteamVRの自動起動に登録します。
 3. 次回からはSteamVR起動時に非表示で待機します。SteamVR側の起動準備が遅い場合も、最長30秒間は2秒ごとに接続を再試行します。L3＋R3で表示できます。
 

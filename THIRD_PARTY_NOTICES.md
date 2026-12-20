@@ -1,6 +1,6 @@
 # Third-party software notices
 
-Third-party components retain their own terms independently of VR GODAN's
+Third-party components retain their own terms independently of VR Stick Keyboards'
 source-available application terms. The application terms do not restrict permissions
 granted separately by the following licenses.
 

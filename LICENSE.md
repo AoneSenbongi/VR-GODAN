@@ -1,8 +1,8 @@
-# VR GODAN ソース公開・利用許諾条件
+# VR GODANおよびVR RowKeys ソース公開・利用許諾条件
 
 Copyright (c) 2026 AoneSenbongi. All rights reserved, except as expressly permitted below.
 
-本条件は、著作権者が権利を有するVR GODANの自作部分に適用します。OSSライセンスではありません。
+本条件は、著作権者が権利を有するVR GODANおよびVR RowKeysの自作部分に適用します。OSSライセンスではありません。
 
 ## 許可すること
 
@@ -18,7 +18,7 @@ Copyright (c) 2026 AoneSenbongi. All rights reserved, except as expressly permit
 
 1. 公式配布物、実行ファイル、インストーラー、またはそれらの改変版を、無償・有償を問わず第三者へ再配布・販売・ミラー配信すること。
 2. 上記のGitHub上のFork・修正提案を除き、ソースコードやその改変版を第三者へ再配布・ミラー配信すること。
-3. GitHubのForkリポジトリから、ビルドしたVR GODANの実行ファイルを配布すること。
+3. GitHubのForkリポジトリから、ビルドしたVR GODANおよびVR RowKeysの実行ファイルを配布すること。
 4. 著作権表示や本条件を削除し、または公式版と誤認させる形で改変版を公開すること。
 
 ## 第三者のソフトウェア

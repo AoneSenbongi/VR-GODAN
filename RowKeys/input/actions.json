@@ -1,0 +1,114 @@
+{
+  "action_manifest_version": 0,
+  "action_sets": [
+    {
+      "name": "/actions/typing",
+      "usage": "leftright"
+    },
+    {
+      "name": "/actions/visibility",
+      "usage": "leftright"
+    }
+  ],
+  "actions": [
+    {
+      "name": "/actions/typing/in/left_move",
+      "type": "vector2",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/typing/in/right_move",
+      "type": "vector2",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/typing/in/left_select",
+      "type": "vector1",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/typing/in/right_select",
+      "type": "vector1",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/typing/in/left_numpad",
+      "type": "boolean",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/typing/in/right_flick",
+      "type": "boolean",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/visibility/in/left_click",
+      "type": "boolean",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/visibility/in/right_click",
+      "type": "boolean",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/typing/out/left_haptic",
+      "type": "vibration",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/typing/out/right_haptic",
+      "type": "vibration",
+      "requirement": "suggested"
+    },
+    {
+      "requirement": "optional",
+      "name": "/actions/typing/in/delete",
+      "type": "boolean"
+    },
+    {
+      "requirement": "optional",
+      "name": "/actions/typing/in/space",
+      "type": "boolean"
+    },
+    {
+      "requirement": "optional",
+      "name": "/actions/typing/in/enter",
+      "type": "boolean"
+    },
+    {
+      "requirement": "optional",
+      "name": "/actions/typing/in/commands",
+      "type": "boolean"
+    }
+  ],
+  "default_bindings": [
+    {
+      "controller_type": "oculus_touch",
+      "binding_url": "bindings_oculus_touch.json"
+    },
+    {
+      "controller_type": "knuckles",
+      "binding_url": "bindings_knuckles.json"
+    }
+  ],
+  "localization": [
+    {
+      "language_tag": "en_US",
+      "/actions/typing": "Keyboard (while shown)",
+      "/actions/typing/in/left_move": "Left cursor",
+      "/actions/typing/in/right_move": "Right cursor",
+      "/actions/typing/in/left_select": "Type left key",
+      "/actions/typing/in/right_select": "Type right key",
+      "/actions/typing/in/left_numpad": "Left grip (flick / trigger chord)",
+      "/actions/typing/in/right_flick": "Right grip (flick / trigger chord)",
+      "/actions/typing/in/commands": "Right B (Ctrl: tap / hold)",
+      "/actions/typing/out/left_haptic": "Left key input feedback",
+      "/actions/typing/out/right_haptic": "Right key input feedback",
+      "/actions/visibility": "Visibility (stick click buttons only)",
+      "/actions/visibility/in/left_click": "left stick click",
+      "/actions/visibility/in/right_click": "right stick click"
+    }
+  ]
+}
+
