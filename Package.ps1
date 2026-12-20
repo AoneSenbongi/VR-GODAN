@@ -1,12 +1,10 @@
-param([switch]$SkipBuild,[switch]$RowQWERTY)
+param([switch]$SkipBuild,[switch]$Combined,[switch]$RowQWERTY)
 $ErrorActionPreference = 'Stop'
-$root = if($RowQWERTY){Join-Path $PSScriptRoot 'RowQWERTY'}else{$PSScriptRoot}
-$app = if($RowQWERTY){'VRRowQWERTY'}else{'VRGODAN'}
-$guide = if($RowQWERTY){'README.md'}else{'PORTABLE_README.md'}
+$root = if($Combined){Join-Path $PSScriptRoot 'Combined'}elseif($RowQWERTY){Join-Path $PSScriptRoot 'RowQWERTY'}else{$PSScriptRoot}
+$app = if($Combined){'VRStickKeyboards'}elseif($RowQWERTY){'VRRowQWERTY'}else{'VRGODAN'}
+$guide = if($RowQWERTY -or $Combined){'README.md'}else{'PORTABLE_README.md'}
 if (-not $SkipBuild) { & (Join-Path $root 'Build.ps1') }
-$buildInfo = Get-Content -LiteralPath (Join-Path $root 'src/BuildInfo.cs') -Raw
-$buildId = [regex]::Match($buildInfo, 'Id = "([A-Za-z0-9-]+)"').Groups[1].Value
-if (-not $buildId) { throw 'Build identifier missing.' }
+$buildId = $app + '-110-pre1'
 $stage = Join-Path $root ('artifacts/package-' + $buildId + '-' + [guid]::NewGuid().ToString('N'))
 $stageBin = Join-Path $stage 'dist'
 New-Item -ItemType Directory -Path $stageBin -Force | Out-Null

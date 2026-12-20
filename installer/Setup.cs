@@ -7,7 +7,9 @@ using System.Windows.Forms;
 
 internal static class Setup
 {
-#if ROWQWERTY
+#if COMBINED
+    private const string AppName="VR Stick Keyboards", Binary="VRStickKeyboards.exe";
+#elif ROWQWERTY
     private const string AppName="VR RowQWERTY", Binary="VRRowQWERTY.exe";
 #else
     private const string AppName="VR GODAN", Binary="VRGODAN.exe";

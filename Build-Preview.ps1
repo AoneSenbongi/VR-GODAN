@@ -1,12 +1,13 @@
 $ErrorActionPreference='Stop'
 $out=Join-Path $PSScriptRoot 'artifacts/distribution'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
-foreach($row in $false,$true){
-    $app=if($row){'VRRowQWERTY'}else{'VRGODAN'}
-    $root=if($row){Join-Path $PSScriptRoot 'RowQWERTY'}else{$PSScriptRoot}
-    $zip=(& "$PSScriptRoot/Package.ps1" -RowQWERTY:$row | Select-Object -Last 1).Path
+foreach($app in 'VRGODAN','VRRowQWERTY','VRStickKeyboards'){
+    $row=$app -eq 'VRRowQWERTY'
+    $combined=$app -eq 'VRStickKeyboards'
+    $root=if($combined){Join-Path $PSScriptRoot 'Combined'}elseif($row){Join-Path $PSScriptRoot 'RowQWERTY'}else{$PSScriptRoot}
+    $zip=(& "$PSScriptRoot/Package.ps1" -RowQWERTY:$row -Combined:$combined | Select-Object -Last 1).Path
     $setup=Join-Path $out "$app-Setup.exe"
-    & "$PSScriptRoot/installer/Build-Setup.ps1" -Payload $zip -OutputPath $setup -RowQWERTY:$row
+    & "$PSScriptRoot/installer/Build-Setup.ps1" -Payload $zip -OutputPath $setup -RowQWERTY:$row -Combined:$combined
     foreach($flag in '--self-test','--verify-payload'){
         $exe=if($flag -eq '--self-test'){Join-Path $root "dist/$app.exe"}else{$setup}
         $process=Start-Process $exe -ArgumentList $flag -Wait -WindowStyle Hidden -PassThru
