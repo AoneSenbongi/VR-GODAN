@@ -16,14 +16,14 @@ namespace StickKeyboard
         {
             get
             {
-                return overridePipeName??("RowKeys."+WindowsIdentity.GetCurrent().User.Value);
+                return overridePipeName??("RowQWERTY."+WindowsIdentity.GetCurrent().User.Value);
             }
         }
         // Self-tests must never talk to a live installed instance (same pipe name would
         // route the requests there); use a unique pipe for the duration of the test.
         internal static void UseTestPipe()
         {
-            overridePipeName="RowKeys.Test."+Guid.NewGuid().ToString("N");
+            overridePipeName="RowQWERTY.Test."+Guid.NewGuid().ToString("N");
         }
         internal readonly string SessionId=Guid.NewGuid().ToString("N");
         private readonly Func<string,bool> command;
@@ -39,7 +39,7 @@ namespace StickKeyboard
             this.visible=visible;
             worker=new Thread(Serve)
             {
-                IsBackground=true,Name="RowKeys summon"
+                IsBackground=true,Name="RowQWERTY summon"
             }
             ;
             worker.Start();

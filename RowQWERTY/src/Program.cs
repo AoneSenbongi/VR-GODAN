@@ -50,7 +50,7 @@ namespace StickKeyboard
                 {
                     bool owns;
                     string sid=System.Security.Principal.WindowsIdentity.GetCurrent().User.Value;
-                    using(Mutex instance=new Mutex(true,"Local\\VRRowKeys."+sid,out owns))
+                    using(Mutex instance=new Mutex(true,"Local\\VRRowQWERTY."+sid,out owns))
                     {
                         if(!owns)
                         {
@@ -208,6 +208,7 @@ namespace StickKeyboard
             shown=!startHidden;
             if(!desktop)startupRetry=new StartupRetry(30,2);
             saveSettings=useSavedSettings;
+            if(useSavedSettings)PrototypeSettings.ImportLegacy(PrototypeSettings.LegacyDirectory,AppManifest.UserDirectory);
             settings=useSavedSettings?PrototypeSettings.Load(PrototypeSettings.UserPath):new PrototypeSettings();
             keyboard.Preferences=settings;
             VisualStyle.Theme=settings.Theme;VisualStyle.RefreshSystemTheme();

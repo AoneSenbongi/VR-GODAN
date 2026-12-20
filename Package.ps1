@@ -1,8 +1,8 @@
-param([switch]$SkipBuild,[switch]$RowKeys)
+param([switch]$SkipBuild,[switch]$RowQWERTY)
 $ErrorActionPreference = 'Stop'
-$root = if($RowKeys){Join-Path $PSScriptRoot 'RowKeys'}else{$PSScriptRoot}
-$app = if($RowKeys){'VRRowKeys'}else{'VRGODAN'}
-$guide = if($RowKeys){'README.md'}else{'PORTABLE_README.md'}
+$root = if($RowQWERTY){Join-Path $PSScriptRoot 'RowQWERTY'}else{$PSScriptRoot}
+$app = if($RowQWERTY){'VRRowQWERTY'}else{'VRGODAN'}
+$guide = if($RowQWERTY){'README.md'}else{'PORTABLE_README.md'}
 if (-not $SkipBuild) { & (Join-Path $root 'Build.ps1') }
 $buildInfo = Get-Content -LiteralPath (Join-Path $root 'src/BuildInfo.cs') -Raw
 $buildId = [regex]::Match($buildInfo, 'Id = "([A-Za-z0-9-]+)"').Groups[1].Value

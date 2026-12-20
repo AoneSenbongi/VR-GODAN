@@ -7,8 +7,8 @@ using System.Windows.Forms;
 
 internal static class Setup
 {
-#if ROWKEYS
-    private const string AppName="VR RowKeys", Binary="VRRowKeys.exe";
+#if ROWQWERTY
+    private const string AppName="VR RowQWERTY", Binary="VRRowQWERTY.exe";
 #else
     private const string AppName="VR GODAN", Binary="VRGODAN.exe";
 #endif
@@ -37,7 +37,7 @@ internal static class Setup
         try
         {
             if (!verify && MessageBox.Show(
-                "現在のユーザーに " + AppName + " 1.1.0-pre.1 をインストールしますか？",
+                "現在のユーザーに " + AppName + " 1.1.0-pre.1（プレリリース）をインストールしますか？",
                 AppName+" Setup", MessageBoxButtons.OKCancel) != DialogResult.OK)
                 return 0;
             string root = Path.Combine(Environment.GetFolderPath(

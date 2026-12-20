@@ -92,7 +92,7 @@ namespace StickKeyboard
         {
             bool changed;
             string path=AppManifest.Ensure(out changed);
-            foreach(string directory in new[]{AppManifest.UserDirectory})
+            foreach(string directory in new[]{AppManifest.UserDirectory,PrototypeSettings.LegacyDirectory})
             {
             if(!Directory.Exists(directory))continue;
             foreach(string older in Directory.GetFiles(directory,"app*.vrmanifest"))
@@ -174,7 +174,7 @@ namespace StickKeyboard
                 if(TrackingValid)ResetPlacement();
                 Check(OpenVR.Overlay.SetOverlayInputMethod(overlay, VROverlayInputMethod.None), "SetOverlayInputMethod");
                 PresentOverlay(OpenVR.Overlay.IsDashboardVisible());
-                AppLog.Write("vr_initialized", "RowKeys manifest and fourteen action handles loaded; overlay=" + overlay);
+                AppLog.Write("vr_initialized", "RowQWERTY manifest and fourteen action handles loaded; overlay=" + overlay);
             }
             catch
             {

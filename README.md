@@ -1,15 +1,17 @@
 # VR Stick Keyboards
 
+v1.1.0-pre.1 は両アプリとも実機未検証のプレリリース。
+
 SteamVR用のキーボードを2種類収録。どちらもWindows 10／11の64bit版で使える。
 
 | アプリ | 配列 | インストーラー |
 |---|---|---|
 | VR GODAN | 左手は母音、右手は子音 | VRGODAN-Setup.exe |
-| [VR RowKeys](RowKeys/README.md) | 一段QWERTY。両手で全列を選択 | VRRowKeys-Setup.exe |
+| [VR RowQWERTY](RowQWERTY/README.md) | 一段QWERTY。両手で全列を選択 | VRRowQWERTY-Setup.exe |
 
 使いたい方を1つ選ぶ。両方を試す場合は先に起動中のキーボードを閉じる。各アプリは接続時に自動起動を登録するため、SteamVRのスタートアップ設定で使わない方をオフにする。
 
-どちらも両グリップを0.5秒長押しすると設定を開ける。RowKeysのビルドは RowKeys/Build.ps1、GODANは Build.ps1 を使う。配布用のビルドは Build-Preview.ps1 で行う。
+どちらも両グリップを0.5秒長押しすると設定を開ける。RowQWERTYのビルドは RowQWERTY/Build.ps1、GODANは Build.ps1 を使う。配布用のビルドは Build-Preview.ps1 で行う。
 
 ## VR GODAN
 

@@ -28,9 +28,9 @@ if ($needsNative) {
     & $nativeCompiler -std=c++11 -O2 -shared -static-libgcc -static-libstdc++ $cppSource -o $nativeDll -ld3d11 -ldxgi -luuid
     if ($LASTEXITCODE -ne 0) { throw 'D3D11 overlay bridge compilation failed.' }
 }
-# A running instance locks dist\VRRowKeys.exe against writing; renaming the file
+# A running instance locks dist\VRRowQWERTY.exe against writing; renaming the file
 # aside is allowed even while running, so csc can write a fresh one.
-foreach ($target in @('VRRowKeys.exe','VRRowKeys-Desktop.exe')) {
+foreach ($target in @('VRRowQWERTY.exe','VRRowQWERTY-Desktop.exe')) {
     $path = Join-Path $out $target
     if (Test-Path -LiteralPath $path) {
         $stale = Join-Path $out ($target + '.old')
@@ -40,15 +40,15 @@ foreach ($target in @('VRRowKeys.exe','VRRowKeys-Desktop.exe')) {
 }
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs' | ForEach-Object FullName)
 $sources += Join-Path $root '..\vendor\openvr_api.cs'
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly /codepage:65001 /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/out:' + (Join-Path $out 'VRRowKeys.exe')) $sources
+& $compiler /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly /codepage:65001 /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/out:' + (Join-Path $out 'VRRowQWERTY.exe')) $sources
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly /codepage:65001 /define:DESKTOP_BUILD /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/out:' + (Join-Path $out 'VRRowKeys-Desktop.exe')) $sources
+& $compiler /nologo /target:winexe /platform:x64 /optimize+ /debug:pdbonly /codepage:65001 /define:DESKTOP_BUILD /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/out:' + (Join-Path $out 'VRRowQWERTY-Desktop.exe')) $sources
 if ($LASTEXITCODE -ne 0) { throw 'Desktop compilation failed.' }
 $buildInfo = Get-Content -LiteralPath (Join-Path $root 'src\BuildInfo.cs') -Raw
 $buildId = [regex]::Match($buildInfo, 'Id = "([A-Za-z0-9-]+)"').Groups[1].Value
 if (-not $buildId) { throw 'Build identifier was not found.' }
-Copy-Item -LiteralPath (Join-Path $out 'VRRowKeys-Desktop.exe') -Destination (Join-Path $out ('VRRowKeys-Desktop-' + $buildId + '.exe')) -Force
-Copy-Item -LiteralPath (Join-Path $out 'VRRowKeys.exe') -Destination (Join-Path $out ('VRRowKeys-' + $buildId + '.exe')) -Force
+Copy-Item -LiteralPath (Join-Path $out 'VRRowQWERTY-Desktop.exe') -Destination (Join-Path $out ('VRRowQWERTY-Desktop-' + $buildId + '.exe')) -Force
+Copy-Item -LiteralPath (Join-Path $out 'VRRowQWERTY.exe') -Destination (Join-Path $out ('VRRowQWERTY-' + $buildId + '.exe')) -Force
 # A running instance keeps openvr_api.dll loaded and locked; it never changes, so a
 # failed copy here is harmless.
 try { Copy-Item -LiteralPath (Join-Path $root '..\vendor\openvr_api.dll') -Destination $out -Force } catch { Write-Output 'openvr_api.dll copy skipped (locked by running instance).' }
@@ -57,13 +57,13 @@ try { Copy-Item -LiteralPath (Join-Path $root 'input') -Destination $out -Recurs
 $manifest = @{ applications = @(@{
     app_key = 'local.rowkeys.keyboard'
     launch_type = 'binary'
-    binary_path_windows = 'VRRowKeys.exe'
+    binary_path_windows = 'VRRowQWERTY.exe'
     action_manifest_path = 'input/actions.json'
     arguments = '--start-hidden'
     is_dashboard_overlay = $true
-    strings = @{ en_us = @{ name = 'VR RowKeys' } }
+    strings = @{ en_us = @{ name = 'VR RowQWERTY' } }
 }) }
 $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $out 'app.vrmanifest') -Encoding utf8
-Write-Output (Join-Path $out 'VRRowKeys.exe')
-Write-Output (Join-Path $out 'VRRowKeys-Desktop.exe')
-Write-Output (Join-Path $out ('VRRowKeys-Desktop-' + $buildId + '.exe'))
+Write-Output (Join-Path $out 'VRRowQWERTY.exe')
+Write-Output (Join-Path $out 'VRRowQWERTY-Desktop.exe')
+Write-Output (Join-Path $out ('VRRowQWERTY-Desktop-' + $buildId + '.exe'))

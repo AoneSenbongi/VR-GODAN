@@ -1,4 +1,6 @@
-# VR RowKeys
+# VR RowQWERTY
+
+v1.1.0-pre.1 は実機未検証のプレリリース。
 
 Windows / SteamVR用の一段QWERTY試作。VR GODAN v1.0.2から分岐し、アプリ登録、保存先、入力配列を独立させた。
 
@@ -6,7 +8,7 @@ VR GODANと同じ角のあるキーを一列に並べ、中央にトリガーの
 
 中央段は `A S D F G H J K L ; ' Enter` の12列。引用符はペア入力。右端2列の上フリックは角括弧とバックスラッシュ、下フリックはShiftとBackspace。
 
-1. VRRowKeys-Setup.exe を実行して、開いたフォルダーで VRRowKeys.exe を起動する。自分でビルドする場合は RowKeys/Build.ps1 を使う。VR GODANを併用する場合は使わない方を終了し、SteamVRの自動起動も片方だけ有効にする。
+1. VRRowQWERTY-Setup.exe を実行して、開いたフォルダーで VRRowQWERTY.exe を起動する。自分でビルドする場合は RowQWERTY/Build.ps1 を使う。VR GODANを併用する場合は使わない方を終了し、SteamVRの自動起動も片方だけ有効にする。
 2. L3＋R3で表示を切り替える。両スティックは中央に戻してから使う。
 3. 左右で列を選ぶ。長く倒すと連続移動し、端を越えると反対側に回る。どちらの手でも全列に移動できる。
 4. 同じ手のグリップを押しながら上下に倒すとその段を1回入力する。中央段は同じ手のトリガーで入力する。
