@@ -97,7 +97,12 @@ namespace StickKeyboard
             return true;
         }
 
-        internal Bitmap Draw(PrototypeSettings p,bool editor)
+        private static Color Gray(int dark,int light)
+         {
+             int v=VisualStyle.Dark?dark:light;
+             return Color.FromArgb(v,v,v);
+         }
+         internal Bitmap Draw(PrototypeSettings p,bool editor)
         {
             int width=Renderer.Width-Renderer.LeftExtension;
             int height=Renderer.Height;
@@ -105,28 +110,28 @@ namespace StickKeyboard
             using(var g=Graphics.FromImage(image))
             using(var font=new Font("Yu Gothic UI",24,FontStyle.Regular,GraphicsUnit.Pixel))
             using(var small=new Font("Yu Gothic UI",18,FontStyle.Regular,GraphicsUnit.Pixel))
-             using(var ink=new SolidBrush(VisualStyle.Ink))
-             using(var muted=new SolidBrush(VisualStyle.Muted))
-             using(var key=new SolidBrush(VisualStyle.Key))
-             using(var panel=new SolidBrush(VisualStyle.Function))
-             using(var accent=new SolidBrush(VisualStyle.Dark?Color.FromArgb(63,214,255):Color.FromArgb(0,125,175)))
-             using(var line=new Pen(VisualStyle.Stroke))
+             using(var ink=new SolidBrush(Gray(244,26)))
+             using(var muted=new SolidBrush(Gray(194,76)))
+             using(var key=new SolidBrush(Gray(64,224)))
+             using(var panel=new SolidBrush(Gray(35,249)))
+             using(var accent=new SolidBrush(Gray(255,10)))
+             using(var line=new Pen(Gray(54,219)))
              using(var left=new StringFormat{LineAlignment=StringAlignment.Center})
              using(var right=new StringFormat{Alignment=StringAlignment.Far,LineAlignment=StringAlignment.Center})
              {
                  g.TranslateTransform(Renderer.LeftExtension,editor?Renderer.EditorHeight:0);
                  g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
-                 using(var bg=new SolidBrush(VisualStyle.Page))g.FillRectangle(bg,0,0,width,height);
+                 using(var bg=new SolidBrush(Gray(26,239)))g.FillRectangle(bg,0,0,width,height);
                  int rows=height<300?3:Names.Length;
                  int first=Math.Max(0,Math.Min(index-rows/2,Names.Length-rows));
                  int h=(height-16)/rows;
-                 int x=284,w=width-x-16;
-                 g.FillRectangle(panel,16,8,x-68,h*rows);
+                 int x=248,w=width-x-16;
+                 g.FillRectangle(panel,16,8,x-28,h*rows);
                  int mid=8+h*rows/2;
                  g.DrawString("設定",font,ink,new RectangleF(36,mid-75,104,40),left);
                  g.DrawString((index+1)+" / "+Names.Length,small,muted,new RectangleF(132,mid-75,80,40),right);
                  g.DrawLine(line,36,mid-28,212,mid-28);
-                 g.DrawString("上下で選択",small,muted,new RectangleF(36,mid-22,184,30),left);
+                 g.DrawString("上下で選択  左右で変更",small,muted,new RectangleF(30,mid-22,202,30),left);
                  g.DrawString("トリガーで保存",small,muted,new RectangleF(36,mid+8,184,30),left);
                  g.DrawString("グリップで戻る",small,muted,new RectangleF(36,mid+38,184,30),left);
                  for(int i=first;i<first+rows;i++)
@@ -135,6 +140,7 @@ namespace StickKeyboard
                      bool selected=i==index;
                      int current=Selection(i,p);
                      string label=Choices[i][selected?choice:current];
+                    if(selected&&current!=choice)label+=" *";
                      g.FillRectangle(selected?key:panel,x,y,w,h);
                      if(i!=first)g.DrawLine(line,x,y,x+w,y);
                      if(selected)

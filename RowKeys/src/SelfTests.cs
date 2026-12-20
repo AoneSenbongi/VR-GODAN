@@ -12,6 +12,9 @@ namespace StickKeyboard
             panel.Update(new HandInput(0,0,false),new HandInput(0,0,false),.6);
             panel.Update(new HandInput(0,1,false),new HandInput(0,0,false),.7);
             using(var bitmap=Renderer.Draw(panel,null,true))bitmap.Save(System.IO.Path.Combine(dir,"vr-settings.png"));
+             VisualStyle.Theme=KeyboardTheme.Light;
+             using(var bitmap=Renderer.Draw(panel,null,true))bitmap.Save(System.IO.Path.Combine(dir,"vr-settings-light.png"));
+             VisualStyle.Theme=KeyboardTheme.Dark;
 
             var k=new Keyboard();
             for(int i=0;i<3;i++)
